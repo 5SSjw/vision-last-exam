@@ -1,0 +1,42 @@
+schema_version = "1.4"
+
+artifacts = [
+    { source = "/workspace/answer.json", destination = "answer.json" },
+]
+
+[task]
+name = "vle/music-av-bell-permutation-001"
+version = "0.1.0"
+description = "Audio-visual identity tracking of 8 visually identical tuned handbells across 38 rapid multi-pair swaps and 4 opaque velvet tunnels resolved by micro-recoil pitch chimes"
+keywords = ["vle", "superhuman-vision", "hyper-capacity", "audio-visual", "object-tracking", "acoustics", "music"]
+
+[metadata]
+benchmark = "Vision's Last Exam (VLE)"
+domain = "D09 Music & Acoustics"
+capability = "II. Hyper-Capacity"
+modality = "audio_visual"
+source_platform = "synthetic_optics"
+source_id = "av_bell_permutation_synthetic_001"
+source_license = "Original-Synthetic-CC-BY-4.0"
+face_policy = "strict_zero_face"
+audio_removed = false
+video_resolution = "960x540"
+video_fps = 60
+video_duration_sec = 20.0
+reward_rule = "binary pass/fail {0, 1}: 1 iff all 8 final bell slots (slot_1..slot_8) form a valid bijection exactly matching the ground-truth musical notes"
+
+[agent]
+timeout_sec = 7200
+
+[environment]
+build_timeout_sec = 600
+cpus = 4
+memory_mb = 8192
+storage_mb = 10240
+workdir = "/workspace"
+network_mode = "public"
+
+[verifier]
+timeout_sec = 120
+environment_mode = "shared"
+user = "root"

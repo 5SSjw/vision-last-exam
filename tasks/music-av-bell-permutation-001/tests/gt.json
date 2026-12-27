@@ -1,0 +1,35 @@
+{
+  "task": "vle/music-av-bell-permutation-001",
+  "valid_notes": [
+    "C5",
+    "D5",
+    "E5",
+    "F5",
+    "G5",
+    "A5",
+    "B5",
+    "C6"
+  ],
+  "initial_slots": {
+    "slot_1": "E5",
+    "slot_2": "D5",
+    "slot_3": "A5",
+    "slot_4": "C6",
+    "slot_5": "G5",
+    "slot_6": "B5",
+    "slot_7": "C5",
+    "slot_8": "F5"
+  },
+  "final_slots": {
+    "slot_1": "F5",
+    "slot_2": "C6",
+    "slot_3": "B5",
+    "slot_4": "D5",
+    "slot_5": "E5",
+    "slot_6": "G5",
+    "slot_7": "C5",
+    "slot_8": "A5"
+  },
+  "num_open_swaps": 41,
+  "num_tunnels": 4
+}
