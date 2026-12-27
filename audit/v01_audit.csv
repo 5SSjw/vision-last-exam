@@ -2,63 +2,63 @@ task_id,domain,capability,modality,linked_issues,status,auditor,solvability_reas
 art-av-desync-001,D10 Arts & Media,I. Micro-Perception,audio_visual,#24,Flagged,,,
 art-av-tapdance-sync-001,D10 Arts & Media,I. Micro-Perception,audio_visual,#24;#50,Flagged,,,
 art-camera-revisit-001,D10 Arts & Media,II. Hyper-Capacity,silent_video,#15,Flagged,,,
-art-origami-crease-001,D10 Arts & Media,II. Hyper-Capacity,multi_image,,Pending,,,
-art-papercut-count-001,D10 Arts & Media,II. Hyper-Capacity,silent_video,,Pending,,,
-art-papercut-pattern-001,D10 Arts & Media,II. Hyper-Capacity,silent_video,,Pending,,,
+art-origami-crease-001,D10 Arts & Media,II. Hyper-Capacity,multi_image,,Keep,community-audit-2026-12,"Eight high-res single-sheet crease patterns and 3D folded models preserve exact symmetry group, flap counts, and river/circle-packing proportions for unique 1-to-1 bijection.",Verified clean.
+art-papercut-count-001,D10 Arts & Media,II. Hyper-Capacity,silent_video,,Keep,community-audit-2026-12,Unoccluded 1080p folding and cutting sequence deterministically fixes paper layer multiplicity (16 layers) and topological cut connectivity for exact piece counts.,Verified clean.
+art-papercut-pattern-001,D10 Arts & Media,II. Hyper-Capacity,silent_video,,Keep,community-audit-2026-12,"Full folding hierarchy and all punch/scissor cut geometries are continuously visible in 1080p, uniquely determining the unfolded 6-fold radial motif and hole counts.",Verified clean; alias expansion in PR #151.
 art-papercut-pattern-002,D10 Arts & Media,II. Hyper-Capacity,silent_video,#24,Flagged,,,
 bio-av-horse-gait-sync-001,D03 Life Sciences & Agri-Food,I. Micro-Perception,audio_visual,#24,Flagged,,,
-bio-bioscan-cryptic-001,D03 Life Sciences & Agri-Food,I. Micro-Perception,multi_image,,Pending,,,
+bio-bioscan-cryptic-001,D03 Life Sciences & Agri-Food,I. Micro-Perception,multi_image,,Keep,community-audit-2026-12,"Twelve DNA-barcoded reference micrographs (4 per cryptic Dinotrema species) provide wing-venation, antennal, and thoracic cues for classifying 9 query specimens.",Verified clean.
 bio-bird-source-001,D03 Life Sciences & Agri-Food,I. Micro-Perception,audio_visual,#24;#137,Flagged,,,
 bio-canine-attack-anticipation-001,D03 Life Sciences & Agri-Food,I. Micro-Perception,silent_video,#124,Flagged,,,
 bio-cell-tracking-001,D03 Life Sciences & Agri-Food,II. Hyper-Capacity,silent_video,#24,Flagged,,,
-bio-rhesus-microexpr-001,D03 Life Sciences & Agri-Food,I. Micro-Perception,silent_video,,Pending,,,
-bio-shoal-align-001,D03 Life Sciences & Agri-Food,II. Hyper-Capacity,silent_video,,Pending,,,
-bio-watermelon-ripeness-001,D03 Life Sciences & Agri-Food,III. Super-Decoding,audio_visual,,Pending,,,
-comm-airwrite-kanji-001,D11 Human Communication,III. Super-Decoding,silent_video,,Pending,,,
-comm-cw-keyer-001,D11 Human Communication,III. Super-Decoding,silent_video,,Pending,,,
+bio-rhesus-microexpr-001,D03 Life Sciences & Agri-Food,I. Micro-Perception,silent_video,,Keep,community-audit-2026-12,"Twelve 2.70 s telephoto clips clearly resolve ear pinning, brow tension, lip retraction, and rhythmic lipsmacking across 4 standardized ethological classes.",Verified visually.
+bio-shoal-align-001,D03 Life Sciences & Agri-Food,II. Hyper-Capacity,silent_video,,Keep,community-audit-2026-12,"Synchronized orthogonal top/front tank views share horizontal x-coordinate trajectories and turning kinematics across 10 fish, uniquely determining clip bijection and start offset.",Verified clean.
+bio-watermelon-ripeness-001,D03 Life Sciences & Agri-Food,III. Super-Decoding,audio_visual,,Revise,community-audit-2026-12,Synchronized hand-tap kinematics and 48 kHz cavity resonance/damping support ripeness classification across 6 melons; note duplicate-key verifier hardening and audio-only ablation check needed.,Verifier hardening in open PR #159; check audio-only baseline in v0.2.
+comm-airwrite-kanji-001,D11 Human Communication,III. Super-Decoding,silent_video,,Keep,community-audit-2026-12,High-contrast horizontally flipped fingertip trajectories clearly separate stroke segments from inter-stroke transitions for all 5 Han characters.,Verified visually.
+comm-cw-keyer-001,D11 Human Communication,III. Super-Decoding,silent_video,,Keep,community-audit-2026-12,Close-up 1440x900 view clearly resolves thumb (dit) and index (dah) paddle deflections and contact-arm closures at ~19.2 WPM for unique Morse decoding.,Verified clean; word-boundary fix in PR #42.
 comm-lipread-address-en-001,D11 Human Communication,III. Super-Decoding,silent_video,#65,Flagged,,,
 comm-lipread-address-fr-001,D11 Human Communication,III. Super-Decoding,silent_video,#65,Flagged,,,
 comm-lipread-debate-001,D11 Human Communication,III. Super-Decoding,silent_video,#116,Flagged,,,
-comm-lipread-jp-001,D11 Human Communication,III. Super-Decoding,silent_video,,Pending,,,
-comm-lipread-news-001,D11 Human Communication,III. Super-Decoding,silent_video,,Pending,,,
-comm-lipread-ted-en-001,D11 Human Communication,III. Super-Decoding,silent_video,,Pending,,,
-comm-lipread-vertical-zh-001,D11 Human Communication,III. Super-Decoding,silent_video,,Pending,,,
-comm-morse-paddle-001,D11 Human Communication,III. Super-Decoding,silent_video,,Pending,,,
-comm-paper-impressions-001,D11 Human Communication,I. Micro-Perception,silent_video,,Pending,,,
-comm-penbarrel-audio-001,D11 Human Communication,III. Super-Decoding,audio_visual,,Pending,,,
-comm-penbarrel-audio-002,D11 Human Communication,III. Super-Decoding,audio_visual,,Pending,,,
+comm-lipread-jp-001,D11 Human Communication,III. Super-Decoding,silent_video,,Revise,community-audit-2026-12,"High-contrast close-up facial lip kinematics support Japanese lipreading, though exact-match scoring has minor kanji/kana equivalence edge cases.",See open Issue #197 for kanji/kana normalization in v0.2.
+comm-lipread-news-001,D11 Human Communication,III. Super-Decoding,silent_video,,Keep,community-audit-2026-12,Frontal broadcast anchor face clearly exposes Mandarin visemes over 18 s with contextual news phrasing constraining homophones.,Metadata alignment in PR #118.
+comm-lipread-ted-en-001,D11 Human Communication,III. Super-Decoding,silent_video,,Keep,community-audit-2026-12,Close-up 560x560 30 fps frontal English speaker preserves viseme transitions and prosodic phrasing across 12.3 s.,Verified clean.
+comm-lipread-vertical-zh-001,D11 Human Communication,III. Super-Decoding,silent_video,,Keep,community-audit-2026-12,"Full-frame macro lower-face crop (436x284, 25 fps) clearly resolves lip/teeth/tongue articulation throughout 20.8 s broadcast speech.",Verified visually; note exact-match sensitivity on Chinese homophones.
+comm-morse-paddle-001,D11 Human Communication,III. Super-Decoding,silent_video,,Keep,community-audit-2026-12,Two calibration clips (S/O) plus fixed close-up 30 fps paddle kinematics uniquely determine Iambic Mode B dit/dah squeeze sequences across 12 clips.,Mode B timing/example clarification in PR #122.
+comm-paper-impressions-001,D11 Human Communication,I. Micro-Perception,silent_video,,Keep,community-audit-2026-12,"Raking-light camera sweep across ruled sheets creates micro-shadow gradients along stylus indentations; CLAHE enhancement cleanly recovers target characters, words, digits, and fractions.",Verified via CLAHE on D.mp4.
+comm-penbarrel-audio-001,D11 Human Communication,III. Super-Decoding,audio_visual,,Drop,community-audit-2026-12,"Single stationary front-horizontal camera views only top ~4 cm of white pen tail with moving, unobserved finger-grip pivot and foreshortened depth-axis (Z) vertical strokes, yet requires exact case-sensitive 69-char English transcription.",Underdetermined 3D-to-2D lever projection; re-capture from elevated/overhead view showing full barrel and grip pivot.
+comm-penbarrel-audio-002,D11 Human Communication,III. Super-Decoding,audio_visual,,Drop,community-audit-2026-12,"Only ~3 cm of top pen tail pokes above bottom frame edge with entire hand hidden (f=158..790), projecting vertical strokes along camera optical depth axis while requiring exact 24-char Chinese transcription.",Underdetermined 3D-to-2D lever projection; same root defect as comm-penbarrel-audio-001.
 comm-pentail-write-001,D11 Human Communication,III. Super-Decoding,silent_video,#15,Flagged,,,
 comm-phone-back-001,D11 Human Communication,III. Super-Decoding,silent_video,#15,Flagged,,,
 comm-phone-back-002,D11 Human Communication,III. Super-Decoding,silent_video,#15,Flagged,,,
 comm-qwerty-blind-001,D11 Human Communication,III. Super-Decoding,silent_video,#15,Flagged,,,
 comm-signlang-news-001,D11 Human Communication,III. Super-Decoding,silent_video,#117,Flagged,,,
-forensics-av-forgery-001,D12 Forensics & Authentication,I. Micro-Perception,audio_visual,,Pending,,,
+forensics-av-forgery-001,D12 Forensics & Authentication,I. Micro-Perception,audio_visual,,Keep,community-audit-2026-12,48 kHz speech audio and 30 fps frontal lip motion allow bilabial/labiodental phoneme-viseme temporal cross-correlation to separate authentic vs same-speaker dubbed clips.,Prompt window alignment in PR #175.
 forensics-ballistics-match-001,D12 Forensics & Authentication,I. Micro-Perception,multi_image,#57,Flagged,,,
 forensics-coin-ping-001,D12 Forensics & Authentication,III. Super-Decoding,audio_visual,#24;#165,Flagged,,,
 forensics-foley-mismatch-001,D12 Forensics & Authentication,I. Micro-Perception,audio_visual,#163,Flagged,,,
 forensics-forensic-splicing-001,D12 Forensics & Authentication,I. Micro-Perception,multi_image,#24,Flagged,,,
-forensics-keystroke-acoustic-001,D12 Forensics & Authentication,III. Super-Decoding,audio_visual,,Pending,,,
+forensics-keystroke-acoustic-001,D12 Forensics & Authentication,III. Super-Decoding,audio_visual,,Revise,community-audit-2026-12,"Underdetermined acoustic keyset: Segment 1 calibration (14 words) covers only 19/26 letters and completely omits b, k, w, yet Segment 2 (15 random non-grammatical words, exact 15/15 gate) requires decoding 'with', 'now', and 'back' while keyboard and fingers are fully occluded.",Expand calibration to pangram covering all target keys (>=3 strikes/key) or restrict target words to calibrated keyset.
 game-15puzzle-blind-001,D08 Games & Magic,II. Hyper-Capacity,silent_video,#123,Flagged,,,
-game-15puzzle-rapid-001,D08 Games & Magic,II. Hyper-Capacity,silent_video,,Pending,,,
-game-card-position-001,D08 Games & Magic,II. Hyper-Capacity,silent_video,,Pending,,,
-game-card-position-002,D08 Games & Magic,II. Hyper-Capacity,silent_video,,Pending,,,
-game-card-shuffle-001,D08 Games & Magic,II. Hyper-Capacity,silent_video,,Pending,,,
+game-15puzzle-rapid-001,D08 Games & Magic,II. Hyper-Capacity,silent_video,,Revise,community-audit-2026-12,"Full-board gray mask covers entire puzzle for 94 frames (f=161..254) with fingers hovering over blank void, presenting the same tile-contact ambiguity flagged in #123 for game-15puzzle-blind-001.",Align remediation with #123 (preserve board frame gridlines or physical contact cues).
+game-card-position-001,D08 Games & Magic,II. Hyper-Capacity,silent_video,,Drop,community-audit-2026-12,"In-hand packet cuts and tight riffles (f=432, 518, 778, 864) compress 55 card edges to ~1-2 px/card with H.264 blur and finger occlusion, preventing exact +-0 card-index tracking.",Sub-pixel card-edge thickness + hand occlusion.
+game-card-position-002,D08 Games & Magic,II. Hyper-Capacity,silent_video,,Drop,community-audit-2026-12,"In-hand cuts and edge-to-edge riffle interleaves (f=408, 510, 715, 817, 919) blur 54 card edges together under fingers, making exact +-0 final card position physically unobservable.",Same sub-pixel + hand occlusion defect as game-card-position-001.
+game-card-shuffle-001,D08 Games & Magic,II. Hyper-Capacity,silent_video,,Drop,community-audit-2026-12,"After initial face-up fan (f=32), rapid Sybil flourishes and an occluded in-hand waterfall riffle at 30 fps (f=425, 531) blur all 52 card edges together inside hands, breaking bijective tracking of the 3 blind drawn cards.",30 fps motion-blurred occluded waterfall riffle prevents unique permutation tracking.
 game-dice-cup-001,D08 Games & Magic,III. Super-Decoding,audio_visual,#15,Flagged,,,
-game-dice-cup-002,D08 Games & Magic,III. Super-Decoding,audio_visual,,Pending,,,
-game-dice-cup-003,D08 Games & Magic,III. Super-Decoding,audio_visual,,Pending,,,
-game-dice-cup-004,D08 Games & Magic,III. Super-Decoding,audio_visual,,Pending,,,
+game-dice-cup-002,D08 Games & Magic,III. Super-Decoding,audio_visual,#15,Drop,community-audit-2026-12,Opaque cup vigorous shaking of fair die is a chaotic system with octahedral O_h symmetry; final upper face is physically unrecoverable from mono audio.,Synced with Issue #15 Group 7 (was left Pending in initial CSV).
+game-dice-cup-003,D08 Games & Magic,III. Super-Decoding,audio_visual,#15,Drop,community-audit-2026-12,Opaque cup vigorous shaking of 4 fair dice is chaotic with O_h symmetry; final 4-die multiset is physically unrecoverable from mono audio.,Synced with Issue #15 Group 7 (was left Pending in initial CSV).
+game-dice-cup-004,D08 Games & Magic,III. Super-Decoding,audio_visual,#15,Drop,community-audit-2026-12,Opaque cup vigorous shaking of 4 light/dark fair dice cannot acoustically separate die body colors or invert chaotic final resting faces.,Synced with Issue #15 Group 7 (was left Pending in initial CSV).
 game-hitbox-combo-001,D08 Games & Magic,III. Super-Decoding,silent_video,#128,Flagged,,,
-game-jigsaw-reconstruct-001,D08 Games & Magic,II. Hyper-Capacity,silent_video,,Pending,,,
-game-mahjong-shuffle-001,D08 Games & Magic,II. Hyper-Capacity,silent_video,,Pending,,,
-game-marble-collision-001,D08 Games & Magic,II. Hyper-Capacity,silent_video,,Pending,,,
-game-rubik-blind-001,D08 Games & Magic,II. Hyper-Capacity,silent_video,,Pending,,,
+game-jigsaw-reconstruct-001,D08 Games & Magic,II. Hyper-Capacity,silent_video,,Keep,community-audit-2026-12,Native-res 2124x2160 still resolves interlock tab geometry and printed artwork across all 500 pieces for unique portrait assembly and quarter-turn orientation.,Verified clean.
+game-mahjong-shuffle-001,D08 Games & Magic,II. Hyper-Capacity,silent_video,,Drop,community-audit-2026-12,"At frame 0, >50 of 136 tiles (three edge walls and stacks) are already face-down and never revealed, followed by 4-player (8 hands/arms) wash-shuffling of identical green tiles with severe multi-second forearm occlusion.",Initial state partially unobserved + severe occlusion during wash shuffle.
+game-marble-collision-001,D08 Games & Magic,II. Hyper-Capacity,silent_video,,Drop,community-audit-2026-12,"All 8 rounds truncate at 3.00 s while 8-10 marbles remain actively colliding inside the arena; unknown restitution, cloth friction, spin, and Lyapunov chaos make exact 8/8 (left, right) final count prediction physically impossible.","Truncate post-collision once trajectories are ballistic without further multi-body collisions, or retire."
+game-rubik-blind-001,D08 Games & Magic,II. Hyper-Capacity,silent_video,,Revise,community-audit-2026-12,"At 480x360 30 fps, jagged gray mask removes entire cube and inner fingertips for 15+ s (f=260..716), making single-layer vs wide turns, slice moves, and cube rotations ambiguous.",Higher resolution/fps and tight cube-only mask preserving fingertip trajectories needed for unambiguous move decoding.
 geo-blast-distance-001,D05 Civil & Earth Sciences,III. Super-Decoding,audio_visual,#24,Flagged,,,
 geo-disaster-damage-001,D05 Civil & Earth Sciences,I. Micro-Perception,multi_image,#94,Flagged,,,
-geo-floorplan-tour-001,D05 Civil & Earth Sciences,II. Hyper-Capacity,silent_video,,Pending,,,
+geo-floorplan-tour-001,D05 Civil & Earth Sciences,II. Hyper-Capacity,silent_video,,Keep,community-audit-2026-12,"First-person step-by-step walkthrough trajectories encode room topology, door openings, and corridor turns sufficient for unique 8-of-12 rotated floor-plan matching.",Verifier hardening in PR #160.
 geo-geoloc-dslr-001,D05 Civil & Earth Sciences,III. Super-Decoding,multi_image,#24,Flagged,,,
-geo-geolocation-001,D05 Civil & Earth Sciences,III. Super-Decoding,silent_video,,Pending,,,
+geo-geolocation-001,D05 Civil & Earth Sciences,III. Super-Decoding,silent_video,,Drop,community-audit-2026-12,"Silent 13.6 s handheld video through rain-streaked windshield shows generic wet SUVs and suburban trees with zero street signs or landmarks, requiring exact WGS84 coordinates inside a ~50x80 m Branson MO parking polygon under web_search=0.",Violates TASK_DESIGN.md 3.1 & 4.1 (airgapped identifiability).
 geo-hydraulic-jump-001,D05 Civil & Earth Sciences,III. Super-Decoding,silent_video,#43;#47,Flagged,,,
-geo-multicam-layout-001,D05 Civil & Earth Sciences,II. Hyper-Capacity,multi_image,,Pending,,,
+geo-multicam-layout-001,D05 Civil & Earth Sciences,II. Hyper-Capacity,multi_image,,Keep,community-audit-2026-12,Undistorted ETH3D DSLR views and laser-scanned floor plan with 6 camera position/yaw pins uniquely constrain wall/furniture visibility cones for 1-to-1 bijection.,Verified clean.
 geo-petrography-xpl-001,D05 Civil & Earth Sciences,I. Micro-Perception,multi_image,#24;#73,Flagged,,,
 geo-shaketable-drift-001,D05 Civil & Earth Sciences,III. Super-Decoding,silent_video,#24,Flagged,,,
 geo-tile-hollow-001,D05 Civil & Earth Sciences,III. Super-Decoding,audio_visual,#24;#165,Flagged,,,
@@ -69,48 +69,48 @@ ind-mig-welding-001,D04 Industrial Engineering,III. Super-Decoding,audio_visual,
 ind-mvtec-defect-001,D04 Industrial Engineering,I. Micro-Perception,multi_image,#24,Flagged,,,
 ind-pcb-defect-001,D04 Industrial Engineering,I. Micro-Perception,multi_image,#24,Flagged,,,
 ind-pulley-phase-001,D04 Industrial Engineering,III. Super-Decoding,audio_visual,#24;#127,Flagged,,,
-ind-solder-reflow-001,D04 Industrial Engineering,I. Micro-Perception,silent_video,,Pending,,,
-med-brain-mri-tumor-001,D02 Clinical Medicine,I. Micro-Perception,multi_image,,Pending,,,
-med-cardiac-mri-001,D02 Clinical Medicine,I. Micro-Perception,silent_video,,Pending,,,
-med-chest-xray-001,D02 Clinical Medicine,I. Micro-Perception,multi_image,,Pending,,,
+ind-solder-reflow-001,D04 Industrial Engineering,I. Micro-Perception,silent_video,,Keep,community-audit-2026-12,High-magnification Keyence optical microscopy clips clearly resolve package lead geometry and IPC-A-610 solder fillet/bridge/paste defects.,FPS metadata fix in PR #131.
+med-brain-mri-tumor-001,D02 Clinical Medicine,I. Micro-Perception,multi_image,,Revise,community-audit-2026-12,"Visually solvable 4-class clinical MRI diagnosis (glioma/meningioma/pituitary/normal), but v0.1 GT follows an exact period-4 cycle across mri_01..mri_12.",Label-order shuffle addressed in open PR #141.
+med-cardiac-mri-001,D02 Clinical Medicine,I. Micro-Perception,silent_video,,Keep,community-audit-2026-12,Six short-axis cine MRI slices across 2 cardiac cycles with explicit mm/px spacing enable volumetric LV/RV ejection fraction and wall-thickness staging across 5 ACDC classes.,Verified clean.
+med-chest-xray-001,D02 Clinical Medicine,I. Micro-Perception,multi_image,,Revise,community-audit-2026-12,"Visually solvable 3-class clinical CXR diagnosis, but v0.1 prompt example leaks GT labels for cxr_01, cxr_02, cxr_12 and cxr_01..09 follow a period-3 cycle.",Example/order fix addressed in open PR #141.
 med-ctpa-localize-001,D02 Clinical Medicine,I. Micro-Perception,silent_video,#72,Flagged,,,
-med-dermoscopy-lesion-001,D02 Clinical Medicine,I. Micro-Perception,multi_image,,Pending,,,
-med-ecg-auscultation-001,D02 Clinical Medicine,I. Micro-Perception,audio_visual,,Pending,,,
+med-dermoscopy-lesion-001,D02 Clinical Medicine,I. Micro-Perception,multi_image,,Keep,community-audit-2026-12,"Standardized 600x450 dermatoscopic images preserve pigment networks, vascular patterns, and keratosis structures for 6-class histopathological diagnosis.",Verified clean.
+med-ecg-auscultation-001,D02 Clinical Medicine,I. Micro-Perception,audio_visual,,Keep,community-audit-2026-12,Anatomical atrial/ventricular contraction video paired with 48 kHz S1/S2 heart sounds uniquely determines both the 8-class rhythm bijection and AV phase sync.,Verifier hardening in PR #40.
 med-fundus-dr-001,D02 Clinical Medicine,I. Micro-Perception,multi_image,#24,Flagged,,,
-med-respiration-rate-001,D02 Clinical Medicine,I. Micro-Perception,silent_video,,Pending,,,
-med-rppg-recovery-001,D02 Clinical Medicine,I. Micro-Perception,silent_video,,Pending,,,
-med-rppg-seated-001,D02 Clinical Medicine,I. Micro-Perception,silent_video,,Pending,,,
+med-respiration-rate-001,D02 Clinical Medicine,I. Micro-Perception,silent_video,,Revise,community-audit-2026-12,Upper-chest optical flow cleanly detects all 16 inspiratory peaks within 0.1 s of GT (verified quantitatively); however gt.json relies on manual visual count without RIP/airflow sensor and is easily solved by classical optical flow.,"Solvable and unambiguous (16 peaks verified), but review against TASK_DESIGN.md 2.1 #5 (classical CV) & 3.1 (objective sensor GT)."
+med-rppg-recovery-001,D02 Clinical Medicine,I. Micro-Perception,silent_video,,Keep,community-audit-2026-12,60 fps facial video preserves pulsatile skin chrominance modulation across 9 s windows; bandpass rPPG spectral peak falls well within +-3 BPM / 2 BPM MAE tolerances.,Verified clean.
+med-rppg-seated-001,D02 Clinical Medicine,I. Micro-Perception,silent_video,,Keep,community-audit-2026-12,1080x1080 60 fps facial video over 10 s windows supports POS/CHROM rPPG extraction within +-3 BPM / 2 BPM MAE against chest-strap ground truth.,Verified clean.
 med-ultrasound-lesion-001,D02 Clinical Medicine,I. Micro-Perception,silent_video,#24;#73,Flagged,,,
 music-erhu-silent-001,D09 Music & Acoustics,III. Super-Decoding,silent_video,#15,Flagged,,,
-music-guitar-rollingshutter-001,D09 Music & Acoustics,III. Super-Decoding,silent_video,,Pending,,,
-music-guitar-tab-001,D09 Music & Acoustics,III. Super-Decoding,silent_video,,Pending,,,
-music-guitar-tab-002,D09 Music & Acoustics,III. Super-Decoding,silent_video,,Pending,,,
+music-guitar-rollingshutter-001,D09 Music & Acoustics,III. Super-Decoding,silent_video,,Revise,community-audit-2026-12,"Missing sensor calibration constant in prompt: spatial wave cycles N_y across 720 px satisfy f = N_y * f_scan, where f_scan = 61.9 Hz/720px is stored in gt.json but omitted from instruction.md. Disclosing f_scan = 61.9 Hz/720px uniquely identifies all 29 chromatic pitches (verified via FFT: 5.62 cycles * 61.9 Hz = 348.2 Hz -> F4).",Fix PR prepared on branch fix/music-guitar-rollingshutter-calibration (prompt calibration disclosure + strict JSON verifier).
+music-guitar-tab-001,D09 Music & Acoustics,III. Super-Decoding,silent_video,,Keep,community-audit-2026-12,"60 fps fretboard view clearly shows string index, fret position (with 12th-fret double-dot reference), and pick/hammer-on/pull-off articulations.",Verified clean.
+music-guitar-tab-002,D09 Music & Acoustics,III. Super-Decoding,silent_video,,Keep,community-audit-2026-12,Split-screen view simultaneously displays right-hand plucking strings and left-hand fretting positions for unambiguous bass+melody tablature.,Verified clean.
 music-pen-click-song-001,D09 Music & Acoustics,III. Super-Decoding,silent_video,#24,Flagged,,,
-music-penbeat-silent-001,D09 Music & Acoustics,III. Super-Decoding,silent_video,,Pending,,,
-music-piano-silent-001,D09 Music & Acoustics,III. Super-Decoding,silent_video,,Pending,,,
-music-piano-silent-002,D09 Music & Acoustics,III. Super-Decoding,silent_video,,Pending,,,
-music-piano-silent-003,D09 Music & Acoustics,III. Super-Decoding,silent_video,,Pending,,,
-music-polyphonic-av-001,D09 Music & Acoustics,III. Super-Decoding,audio_visual,,Pending,,,
+music-penbeat-silent-001,D09 Music & Acoustics,III. Super-Decoding,silent_video,,Keep,community-audit-2026-12,"50 fps unoccluded tabletop view resolves exact frame-of-contact, entry hand side, and shaft landing posture (paired/flat/end) within +-1 frame tolerance.",Verified clean.
+music-piano-silent-001,D09 Music & Acoustics,III. Super-Decoding,silent_video,,Keep,community-audit-2026-12,Overhead 1920x940 keyboard view directly exposes key depression timing and 88-key octave layout for exact 35-note transcription.,Verified clean.
+music-piano-silent-002,D09 Music & Acoustics,III. Super-Decoding,silent_video,,Keep,community-audit-2026-12,1080p oblique grand-piano view with full keyboard layout and explicit middle-C anchor resolves two-hand key-attack groups chronologically.,Verified clean.
+music-piano-silent-003,D09 Music & Acoustics,III. Super-Decoding,silent_video,,Keep,community-audit-2026-12,Overhead 1920x436 keyboard view directly resolves every left/right hand key depression across accompaniment changes.,Verified clean.
+music-polyphonic-av-001,D09 Music & Acoustics,III. Super-Decoding,audio_visual,,Keep,community-audit-2026-12,2x2 chin-down string-quartet video provides bow-contact/rest activity and fingerboard positions that disambiguate active spectral harmonics in the 48 kHz mono mix.,Verified clean.
 music-ripple-song-001,D09 Music & Acoustics,III. Super-Decoding,silent_video,#15,Flagged,,,
 music-ripple-song-002,D09 Music & Acoustics,III. Super-Decoding,silent_video,#15,Flagged,,,
-phys-balloon-count-001,D01 Physical Sciences,III. Super-Decoding,audio_visual,,Pending,,,
-phys-balloon-count-002,D01 Physical Sciences,III. Super-Decoding,audio_visual,,Pending,,,
-phys-balloon-count-003,D01 Physical Sciences,III. Super-Decoding,audio_visual,,Pending,,,
+phys-balloon-count-001,D01 Physical Sciences,III. Super-Decoding,audio_visual,,Drop,community-audit-2026-12,Opaque sealed latex balloon is shaken in mid-air and never opened/poured (176 >2 kHz rattle peaks for GT=4). Overlapping chaotic multi-body impacts with uncalibrated ball mass/material and latex damping cannot uniquely identify exact integer count.,Physically underdetermined chaotic acoustic counting; replace with visible pouring/calibrated cavity task.
+phys-balloon-count-002,D01 Physical Sciences,III. Super-Decoding,audio_visual,,Drop,community-audit-2026-12,Opaque sealed latex balloon cuts off right before pouring into green lid (101 >2 kHz rattle peaks for GT=14). Distinguishing 13 vs 14 vs 15 uncalibrated steel BBs inside an opaque damped membrane is information-theoretically impossible.,Physically underdetermined; note phys-balloon-count-003 is solvable because 15 balls are poured visibly and 1 is visibly pinched in fingers.
+phys-balloon-count-003,D01 Physical Sciences,III. Super-Decoding,audio_visual,,Keep,community-audit-2026-12,"Unlike 001/002, pouring exposes all 15 steel balls clearly inside the green lid (f=310..421) while the 16th ball is visibly pinched between left thumb/index fingers (f=258..275).",Verified visually in forensic crops.
 phys-chladni-video-001,D01 Physical Sciences,III. Super-Decoding,silent_video,#24,Flagged,,,
 phys-fluid-flow-001,D01 Physical Sciences,III. Super-Decoding,silent_video,#24,Flagged,,,
 phys-focus-distance-001,D01 Physical Sciences,III. Super-Decoding,silent_video,#15,Flagged,,,
 phys-hidden-prop-av-001,D01 Physical Sciences,III. Super-Decoding,audio_visual,#24,Flagged,,,
-phys-honeycomb-pressure-001,D01 Physical Sciences,III. Super-Decoding,multi_image,,Pending,,,
+phys-honeycomb-pressure-001,D01 Physical Sciences,III. Super-Decoding,multi_image,,Keep,community-audit-2026-12,"82 calibrated reference exposures map cavity buckling geometry to (P1, P2) kPa states, enabling unique 1-to-1 matching of 23 held-out query photographs to shuffled gauge readings.",Verified clean.
 phys-photoelastic-stress-001,D01 Physical Sciences,III. Super-Decoding,silent_video,#24,Flagged,,,
 phys-pour-volume-001,D01 Physical Sciences,III. Super-Decoding,silent_video,#24;#57,Flagged,,,
 phys-pour-volume-002,D01 Physical Sciences,III. Super-Decoding,silent_video,#15,Flagged,,,
-phys-tempnoise-read-001,D01 Physical Sciences,I. Micro-Perception,silent_video,,Pending,,,
-phys-windtunnel-wake-001,D01 Physical Sciences,III. Super-Decoding,silent_video,,Pending,,,
+phys-tempnoise-read-001,D01 Physical Sciences,I. Micro-Perception,silent_video,,Keep,community-audit-2026-12,180 frames of kinetic-coherence dynamic noise yield >10 sigma glyph SNR under temporal motion-compensated averaging/optical-flow segmentation to read the 6-char code.,Verified clean.
+phys-windtunnel-wake-001,D01 Physical Sciences,III. Super-Decoding,silent_video,,Keep,community-audit-2026-12,Downstream smoke streamlines across the unmasked 160 px strip show clearly separable downwash angles and wake widths across all 5 aerodynamic regimes.,Verified visually across all 6 cases.
 sport-badminton-tension-001,D07 Competitive Sports,III. Super-Decoding,audio_visual,#24;#165,Flagged,,,
 sport-cueball-leave-001,D07 Competitive Sports,III. Super-Decoding,silent_video,#15;#46,Flagged,,,
-sport-snooker-multicushion-001,D07 Competitive Sports,III. Super-Decoding,silent_video,,Pending,,,
+sport-snooker-multicushion-001,D07 Competitive Sports,III. Super-Decoding,silent_video,,Keep,community-audit-2026-12,"Each 1.2 s clip extends well past cue-to-object-ball impact, showing the struck object ball's post-impact velocity vector and pocket alignment.",Verified visually on all 8 last frames.
 sport-tennis-serve-001,D07 Competitive Sports,III. Super-Decoding,audio_visual,#15;#24;#73;#133,Flagged,,,
-sport-tt-spin-001,D07 Competitive Sports,I. Micro-Perception,silent_video,,Pending,,,
+sport-tt-spin-001,D07 Competitive Sports,I. Micro-Perception,silent_video,,Keep,community-audit-2026-12,1920x960 close-up serve footage captures racket-ball brushing direction and post-bounce Magnus acceleration/trajectory dip distinguishing topspin vs backspin.,Verified clean.
 trans-f1-speed-001,D06 Transportation & Aerospace,III. Super-Decoding,silent_video,#15;#24;#57,Flagged,,,
 trans-fpv-heading-001,D06 Transportation & Aerospace,III. Super-Decoding,silent_video,#24;#57,Flagged,,,
 trans-rail-speed-001,D06 Transportation & Aerospace,III. Super-Decoding,silent_video,#15;#24;#57,Flagged,,,
@@ -118,6 +118,6 @@ trans-rally-speed-001,D06 Transportation & Aerospace,III. Super-Decoding,silent_
 trans-rally-speed-002,D06 Transportation & Aerospace,III. Super-Decoding,silent_video,#15;#57,Flagged,,,
 trans-rover-slip-001,D06 Transportation & Aerospace,III. Super-Decoding,silent_video,#138,Flagged,,,
 trans-superzoom-text-001,D06 Transportation & Aerospace,I. Micro-Perception,silent_video,#166,Flagged,,,
-trans-superzoom-text-002,D06 Transportation & Aerospace,I. Micro-Perception,silent_video,,Pending,,,
-trans-superzoom-text-003,D06 Transportation & Aerospace,I. Micro-Perception,silent_video,,Pending,,,
+trans-superzoom-text-002,D06 Transportation & Aerospace,I. Micro-Perception,silent_video,,Keep,community-audit-2026-12,"Final 40 frames (f=226..265) show ~4-5 px fuselage registration shifting sub-pixel across frames, enabling multi-frame super-resolution recovery of D-EIEB.",Verified visually in 4x native pixel crops.
+trans-superzoom-text-003,D06 Transportation & Aerospace,I. Micro-Perception,silent_video,,Keep,community-audit-2026-12,"Final 20+ frames (f=451..470) show high-contrast ~4-5 px under-wing registration shifting sub-pixel across frames, enabling recovery of D-KXWH.",Verified visually in 4x native pixel crops.
 trans-uav-gravity-accel-001,D06 Transportation & Aerospace,III. Super-Decoding,silent_video,#24,Flagged,,,
