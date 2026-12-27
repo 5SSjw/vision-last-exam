@@ -1,0 +1,42 @@
+schema_version = "1.4"
+
+artifacts = [
+    { source = "/workspace/answer.json", destination = "answer.json" },
+]
+
+[task]
+name = "vle/game-polyhedra-tumble-001"
+version = "0.1.0"
+description = "3D non-Abelian SO(3) rigid-body orientation and identity tracking of 6 unmarked ivory dice across 16 simultaneous tumbling and slot-swapping rounds"
+keywords = ["vle", "superhuman-vision", "hyper-capacity", "3d-rotation", "so3-tracking", "dice", "game"]
+
+[metadata]
+benchmark = "Vision's Last Exam (VLE)"
+domain = "D08 Games & Magic"
+capability = "II. Hyper-Capacity"
+modality = "silent_video"
+source_platform = "synthetic_optics"
+source_id = "polyhedra_tumble_synthetic_001"
+source_license = "Original-Synthetic-CC-BY-4.0"
+face_policy = "strict_zero_face"
+audio_removed = true
+video_resolution = "960x540"
+video_fps = 60
+video_duration_sec = 14.0
+reward_rule = "binary pass/fail {0, 1}: 1 iff all 6 final resting dice slots (slot_1..slot_6) match both exact top face and exact front (+Y south) face"
+
+[agent]
+timeout_sec = 7200
+
+[environment]
+build_timeout_sec = 600
+cpus = 4
+memory_mb = 8192
+storage_mb = 10240
+workdir = "/workspace"
+network_mode = "public"
+
+[verifier]
+timeout_sec = 120
+environment_mode = "shared"
+user = "root"

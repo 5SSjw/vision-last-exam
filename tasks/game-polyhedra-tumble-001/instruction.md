@@ -1,0 +1,40 @@
+The silent video `/workspace/input.mp4` (`960x540`, `60 fps`, `14.0 s`, no audio) shows **6 standard right-handed Western six-sided dice** resting on a horizontal table across 6 slots (`slot_1` on the far left through `slot_6` on the far right).
+
+### Die Geometry & Coordinate Convention
+
+Every die follows the standard right-handed Western pip layout:
+- Opposite faces sum to `7`: `(1, 6)`, `(2, 5)`, and `(3, 4)`.
+- When face `1` points straight up (`+Z`, top) and face `2` faces forward toward the viewer (`+Y`, south / bottom of frame), face `3` faces right (`+X`, east), face `4` faces left (`-X`, west), face `5` faces away (`-Y`, north), and face `6` faces down (`-Z`, bottom).
+
+The stationary overhead oblique camera views the horizontal table from the front/south side (`+Y` toward the viewer/bottom of frame, `+X` rightwards, `+Z` vertically up), so both the top (`+Z`) and front (`+Y`) faces of resting dice are visible.
+
+### Sequence Structure
+
+1. **Initial Calibration (`0.0 s - 1.2 s`):** Gold laser-projected pips briefly illuminate the visible top (`+Z`) and front (`+Y`) faces of all 6 resting dice, uniquely determining each die's initial 3D orientation. By `t = 1.35 s`, the projection turns off, leaving **6 completely blank, visually identical ivory cubes**.
+2. **Simultaneous 3D Non-Abelian Tumbling & Swapping (`1.5 s - 13.0 s`):** Across 16 rapid rounds, all 6 unmarked cubes continuously lift and rotate in 3D while pairs of cubes simultaneously swap table slots along collision-free curved paths.
+3. **Final Rest (`13.1 s - 14.0 s`):** All 6 unmarked cubes rest flat and axis-aligned in `slot_1` (leftmost) through `slot_6` (rightmost).
+
+### Required Output
+
+For each final resting slot (`slot_1` through `slot_6`, ordered left to right), determine:
+- `top`: integer `1..6` of the face pointing vertically upward (`+Z`),
+- `front`: integer `1..6` of the face pointing toward the viewer (`+Y`, south).
+
+Write a single UTF-8 JSON object to `/workspace/answer.json` with exact single top-level key `"final_slots"` (no duplicate keys and no extra keys):
+
+```json
+{
+  "final_slots": {
+    "slot_1": {"top": <int 1..6>, "front": <int 1..6>},
+    "slot_2": {"top": <int 1..6>, "front": <int 1..6>},
+    "slot_3": {"top": <int 1..6>, "front": <int 1..6>},
+    "slot_4": {"top": <int 1..6>, "front": <int 1..6>},
+    "slot_5": {"top": <int 1..6>, "front": <int 1..6>},
+    "slot_6": {"top": <int 1..6>, "front": <int 1..6>}
+  }
+}
+```
+
+### Scoring Rules
+
+Strict binary reward (`1` or `0`): `reward = 1` if and only if all 6 final slots (`slot_1` through `slot_6`) match both `top` and `front` exactly (each `(top, front)` pair must be a valid orthogonal pair with `top != front` and `top + front != 7`); otherwise `0`.
