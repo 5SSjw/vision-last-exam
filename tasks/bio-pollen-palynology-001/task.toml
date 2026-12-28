@@ -1,0 +1,43 @@
+schema_version = "1.4"
+artifacts = ["/workspace/answer.json"]
+
+[task]
+name = "vle/bio-pollen-palynology-001"
+version = "1.0.0"
+description = "Few-shot ultra-fine-grained brightfield optical microscopy palynology: classify 12 anonymized, white-balance-standardized Cerrado tricolporate pollen grain specimens across 4 morphologically cryptic botanical species (A, B, C, D) given 4 labeled voucher reference micrographs per species."
+keywords = [
+  "palynology",
+  "pollen-microscopy",
+  "optical-microscopy",
+  "fine-grained-taxonomy",
+  "few-shot-classification",
+  "multi-image",
+  "micro-perception",
+]
+
+[metadata]
+domain = "D03 Life Sciences & Agri-Food"
+capability = "I. Micro-Perception"
+modality = "multi_image"
+audio_removed = true
+image_count = 28
+image_resolution = "320x320"
+source_platform = "PLOS ONE / Figshare (POLEN23E)"
+source_id = "POLEN23E-doi-10.1371-journal.pone.0157044"
+source_license = "CC-BY-4.0"
+face_policy = "strict_zero_face"
+reward_rule = "Strict exact all-12-queries binary match (12/12 required across 4 balanced species classes A, B, C, D; random-guess pass probability 5.96e-8)."
+
+[agent]
+timeout_sec = 3600
+
+[environment]
+build_timeout_sec = 600
+cpus = 2
+memory_mb = 4096
+storage_mb = 4096
+workdir = "/workspace"
+network_mode = "public"
+
+[verifier]
+timeout_sec = 120

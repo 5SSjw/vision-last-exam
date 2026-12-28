@@ -1,0 +1,12 @@
+POLEN23E Brazilian Savannah Optical Microscopy Pollen Grain Dataset
+====================================================================
+
+Source: Gonçalves, A. B., Souza, J. S., Silva, G. G. d., Cereda, M. P., Pott, A., Naka, M. H., & Pistori, H. (2016).
+"Feature Extraction and Machine Learning for the Classification of Brazilian Savannah Pollen Grains."
+PLOS ONE, 11(6), e0157044. https://doi.org/10.1371/journal.pone.0157044
+Dataset Repository: Figshare — https://doi.org/10.6084/m9.figshare.1525086.v1
+License: Creative Commons Attribution 4.0 International (CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/)
+
+Modifications for benchmark evaluation:
+- Curated 28 deduplicated, in-focus voucher-verified pollen grain specimens across 4 morphologically cryptic Brazilian Cerrado tricolporate species (Dipteryx alata, Qualea multiflora, Protium heptaphyllum, Schinus terebinthifolius), anonymized as A, B, C, and D.
+- Converted to contrast-normalized monochrome brightfield microscopy (uniform background luminance 220, matched grain foreground mean/std) to eliminate color-staining shortcuts, padded/resized uniformly to 320x320 grayscale PNGs, applied random 90-degree rotations, and stripped all EXIF/file metadata.

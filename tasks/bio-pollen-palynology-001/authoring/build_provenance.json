@@ -1,0 +1,210 @@
+{
+  "dataset": "POLEN23E (Brazilian Savannah Pollen Grains, PLOS ONE 2016)",
+  "doi_paper": "10.1371/journal.pone.0157044",
+  "doi_data": "10.6084/m9.figshare.1525086.v1",
+  "license": "CC-BY-4.0",
+  "image_count": 28,
+  "resolution": "320x320",
+  "total_asset_bytes": 1201444,
+  "seed": 20261229,
+  "references": {
+    "A_1.png": {
+      "label": "A",
+      "species": "Dipteryx alata",
+      "source_file": "dipteryx_30.jpg",
+      "native_size": "296x323",
+      "rot90_k": 0
+    },
+    "A_2.png": {
+      "label": "A",
+      "species": "Dipteryx alata",
+      "source_file": "dipteryx_20.jpg",
+      "native_size": "307x265",
+      "rot90_k": 1
+    },
+    "A_3.png": {
+      "label": "A",
+      "species": "Dipteryx alata",
+      "source_file": "dipteryx_31.jpg",
+      "native_size": "279x318",
+      "rot90_k": 1
+    },
+    "A_4.png": {
+      "label": "A",
+      "species": "Dipteryx alata",
+      "source_file": "dipteryx_25.jpg",
+      "native_size": "293x274",
+      "rot90_k": 3
+    },
+    "B_1.png": {
+      "label": "B",
+      "species": "Qualea multiflora",
+      "source_file": "qualea_08.jpg",
+      "native_size": "271x274",
+      "rot90_k": 2
+    },
+    "B_2.png": {
+      "label": "B",
+      "species": "Qualea multiflora",
+      "source_file": "qualea_31.jpg",
+      "native_size": "244x246",
+      "rot90_k": 3
+    },
+    "B_3.png": {
+      "label": "B",
+      "species": "Qualea multiflora",
+      "source_file": "qualea_13.jpg",
+      "native_size": "268x282",
+      "rot90_k": 1
+    },
+    "B_4.png": {
+      "label": "B",
+      "species": "Qualea multiflora",
+      "source_file": "qualea_11.jpg",
+      "native_size": "282x271",
+      "rot90_k": 1
+    },
+    "C_1.png": {
+      "label": "C",
+      "species": "Protium heptaphyllum",
+      "source_file": "protium_22.jpg",
+      "native_size": "284x270",
+      "rot90_k": 0
+    },
+    "C_2.png": {
+      "label": "C",
+      "species": "Protium heptaphyllum",
+      "source_file": "protium_03.jpg",
+      "native_size": "248x288",
+      "rot90_k": 0
+    },
+    "C_3.png": {
+      "label": "C",
+      "species": "Protium heptaphyllum",
+      "source_file": "protium_27.jpg",
+      "native_size": "264x288",
+      "rot90_k": 0
+    },
+    "C_4.png": {
+      "label": "C",
+      "species": "Protium heptaphyllum",
+      "source_file": "protium_06.jpg",
+      "native_size": "276x284",
+      "rot90_k": 3
+    },
+    "D_1.png": {
+      "label": "D",
+      "species": "Schinus terebinthifolius",
+      "source_file": "schinus_01.jpg",
+      "native_size": "300x288",
+      "rot90_k": 1
+    },
+    "D_2.png": {
+      "label": "D",
+      "species": "Schinus terebinthifolius",
+      "source_file": "schinus_06.jpg",
+      "native_size": "219x226",
+      "rot90_k": 2
+    },
+    "D_3.png": {
+      "label": "D",
+      "species": "Schinus terebinthifolius",
+      "source_file": "schinus_08.jpg",
+      "native_size": "248x232",
+      "rot90_k": 2
+    },
+    "D_4.png": {
+      "label": "D",
+      "species": "Schinus terebinthifolius",
+      "source_file": "schinus_27.jpg",
+      "native_size": "229x235",
+      "rot90_k": 3
+    }
+  },
+  "queries": {
+    "q_01": {
+      "label": "D",
+      "species": "Schinus terebinthifolius",
+      "source_file": "schinus_04.jpg",
+      "native_size": "235x228",
+      "rot90_k": 3
+    },
+    "q_02": {
+      "label": "C",
+      "species": "Protium heptaphyllum",
+      "source_file": "protium_08.jpg",
+      "native_size": "240x268",
+      "rot90_k": 0
+    },
+    "q_03": {
+      "label": "D",
+      "species": "Schinus terebinthifolius",
+      "source_file": "schinus_23.jpg",
+      "native_size": "196x224",
+      "rot90_k": 0
+    },
+    "q_04": {
+      "label": "B",
+      "species": "Qualea multiflora",
+      "source_file": "qualea_14.jpg",
+      "native_size": "293x323",
+      "rot90_k": 0
+    },
+    "q_05": {
+      "label": "B",
+      "species": "Qualea multiflora",
+      "source_file": "qualea_06.jpg",
+      "native_size": "296x301",
+      "rot90_k": 3
+    },
+    "q_06": {
+      "label": "A",
+      "species": "Dipteryx alata",
+      "source_file": "dipteryx_34.jpg",
+      "native_size": "205x224",
+      "rot90_k": 3
+    },
+    "q_07": {
+      "label": "C",
+      "species": "Protium heptaphyllum",
+      "source_file": "protium_26.jpg",
+      "native_size": "231x294",
+      "rot90_k": 1
+    },
+    "q_08": {
+      "label": "D",
+      "species": "Schinus terebinthifolius",
+      "source_file": "schinus_05.jpg",
+      "native_size": "214x216",
+      "rot90_k": 2
+    },
+    "q_09": {
+      "label": "C",
+      "species": "Protium heptaphyllum",
+      "source_file": "protium_04.jpg",
+      "native_size": "242x276",
+      "rot90_k": 2
+    },
+    "q_10": {
+      "label": "A",
+      "species": "Dipteryx alata",
+      "source_file": "dipteryx_33.jpg",
+      "native_size": "246x276",
+      "rot90_k": 1
+    },
+    "q_11": {
+      "label": "B",
+      "species": "Qualea multiflora",
+      "source_file": "qualea_28.jpg",
+      "native_size": "282x282",
+      "rot90_k": 1
+    },
+    "q_12": {
+      "label": "A",
+      "species": "Dipteryx alata",
+      "source_file": "dipteryx_27.jpg",
+      "native_size": "301x255",
+      "rot90_k": 3
+    }
+  }
+}
