@@ -4,21 +4,21 @@ The silent video `/workspace/input.mp4` (`960x540`, `60 fps`, `14.0 s`, no audio
 
 Every die follows the standard right-handed Western pip layout:
 - Opposite faces sum to `7`: `(1, 6)`, `(2, 5)`, and `(3, 4)`.
-- When face `1` points straight up (`+Z`, top) and face `2` faces forward toward the viewer (`+Y`, south / bottom of frame), face `3` faces right (`+X`, east), face `4` faces left (`-X`, west), face `5` faces away (`-Y`, north), and face `6` faces down (`-Z`, bottom).
+- In the right-handed table coordinate frame (`+X` right/east, `+Y` away/north into the scene, `-Y` front/south toward the viewer, `+Z` vertically up): when face `1` points straight up (`+Z`, top) and face `2` faces forward toward the viewer (`-Y`, front/south), face `3` faces right (`+X`, east), face `4` faces left (`-X`, west), face `5` faces away (`+Y`, back/north), and face `6` faces down (`-Z`, bottom).
 
-The stationary overhead oblique camera views the horizontal table from the front/south side (`+Y` toward the viewer/bottom of frame, `+X` rightwards, `+Z` vertically up), so both the top (`+Z`) and front (`+Y`) faces of resting dice are visible.
+The stationary overhead oblique camera views the horizontal table from the front/south side looking down and north (`+X` rightwards on screen, `-Y` toward the bottom of frame, `+Z` vertically upward), so both the top (`+Z`, upper visible face) and front (`-Y`, lower visible face) faces of resting dice are clearly visible.
 
 ### Sequence Structure
 
-1. **Initial Calibration (`0.0 s - 1.2 s`):** Gold laser-projected pips briefly illuminate the visible top (`+Z`) and front (`+Y`) faces of all 6 resting dice, uniquely determining each die's initial 3D orientation. By `t = 1.35 s`, the projection turns off, leaving **6 completely blank, visually identical ivory cubes**.
-2. **Simultaneous 3D Non-Abelian Tumbling & Swapping (`1.5 s - 13.0 s`):** Across 16 rapid rounds, all 6 unmarked cubes continuously lift and rotate in 3D while pairs of cubes simultaneously swap table slots along collision-free curved paths.
+1. **Initial Calibration (`0.0 s - 1.2 s`):** Gold laser-projected pips briefly illuminate the visible faces of all 6 resting dice, uniquely determining each die's initial 3D orientation. By `t = 1.35 s`, the projection turns off, leaving **6 completely blank, visually identical ivory cubes**.
+2. **Simultaneous 3D Non-Abelian Tumbling & Swapping (`1.5 s - 13.0 s`):** Across 16 rapid rounds, all 6 unmarked cubes continuously lift and rotate in 3D while pairs of cubes simultaneously swap table slots along collision-free curved paths. At the end of each round, every cube settles briefly flat and axis-aligned on one of the 6 resting slots before the next round begins.
 3. **Final Rest (`13.1 s - 14.0 s`):** All 6 unmarked cubes rest flat and axis-aligned in `slot_1` (leftmost) through `slot_6` (rightmost).
 
 ### Required Output
 
 For each final resting slot (`slot_1` through `slot_6`, ordered left to right), determine:
 - `top`: integer `1..6` of the face pointing vertically upward (`+Z`),
-- `front`: integer `1..6` of the face pointing toward the viewer (`+Y`, south).
+- `front`: integer `1..6` of the face pointing toward the viewer (`-Y`, front/south).
 
 Write a single UTF-8 JSON object to `/workspace/answer.json` with exact single top-level key `"final_slots"` (no duplicate keys and no extra keys):
 

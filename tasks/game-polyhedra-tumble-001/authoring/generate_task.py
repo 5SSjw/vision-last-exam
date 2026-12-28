@@ -22,13 +22,13 @@ FPS = 60
 DURATION = 14.0
 N_FRAMES = int(FPS * DURATION)
 
-# Camera parameters (world right-handed: +X right, +Y south/viewer, +Z up)
-CAM_POS = np.array([0.0, 9.8, 15.2], dtype=np.float64)
+# Camera parameters (standard right-handed world: +X right/east, +Y away/north, -Y front/south toward viewer, +Z up)
+CAM_POS = np.array([0.0, -9.8, 15.2], dtype=np.float64)
 CAM_TARGET = np.array([0.0, 0.0, 0.5], dtype=np.float64)
 FOCAL_PX = 1280.0
 CX, CY = W / 2.0, H / 2.0
 
-# Build camera basis (R_cam: world -> camera, x right, y down, z forward)
+# Build right-handed OpenCV camera basis (R_cam: world -> camera, +x right, +y down, +z forward)
 _fwd = CAM_TARGET - CAM_POS
 _fwd /= np.linalg.norm(_fwd)
 _right = np.array([1.0, 0.0, 0.0], dtype=np.float64)
@@ -36,29 +36,30 @@ _down = np.cross(_fwd, _right)
 _down /= np.linalg.norm(_down)
 _right = np.cross(_down, _fwd)
 _right /= np.linalg.norm(_right)
-R_CAM = np.vstack([_right, _down, _fwd])  # 3x3
+R_CAM = np.vstack([_right, _down, _fwd])  # 3x3, det = +1, world +Z projects UP (-v), world -Y projects DOWN (+v)
 
 SLOT_WX = np.array([-5.0, -3.0, -1.0, 1.0, 3.0, 5.0], dtype=np.float64)
 CUBE_HALF = 0.52
 
 # Standard right-handed Western die face normals in local frame when R = I
+# (1, 2, 3) are counterclockwise around their shared corner: n_2 x n_3 = (-Y) x (+X) = +Z = n_1
 FACE_NORMALS = {
     1: np.array([0.0, 0.0, 1.0]),   # +z top
     6: np.array([0.0, 0.0, -1.0]),  # -z bottom
-    2: np.array([0.0, 1.0, 0.0]),   # +y front (south)
-    5: np.array([0.0, -1.0, 0.0]),  # -y back (north)
+    2: np.array([0.0, -1.0, 0.0]),  # -y front (south, toward viewer)
+    5: np.array([0.0, 1.0, 0.0]),   # +y back (north, away from viewer)
     3: np.array([1.0, 0.0, 0.0]),   # +x right (east)
     4: np.array([-1.0, 0.0, 0.0]),  # -x left (west)
 }
 
-# Local 2D (u, v) tangent basis and 4 corner vertices for each face (outward CCW)
+# Local 2D (u, v) tangent basis for each face
 FACE_DEFS = [
-    (1, np.array([0, 0, 1.0]),  np.array([1, 0, 0.0]),  np.array([0, 1, 0.0])),
-    (6, np.array([0, 0, -1.0]), np.array([1, 0, 0.0]),  np.array([0, -1, 0.0])),
-    (2, np.array([0, 1, 0.0]),  np.array([1, 0, 0.0]),  np.array([0, 0, -1.0])),
-    (5, np.array([0, -1, 0.0]), np.array([-1, 0, 0.0]), np.array([0, 0, -1.0])),
-    (3, np.array([1, 0, 0.0]),  np.array([0, -1, 0.0]), np.array([0, 0, -1.0])),
-    (4, np.array([-1, 0, 0.0]), np.array([0, 1, 0.0]),  np.array([0, 0, -1.0])),
+    (1, np.array([0, 0, 1.0]),  np.array([1, 0, 0.0]),  np.array([0, -1, 0.0])),
+    (6, np.array([0, 0, -1.0]), np.array([1, 0, 0.0]),  np.array([0, 1, 0.0])),
+    (2, np.array([0, -1, 0.0]), np.array([1, 0, 0.0]),  np.array([0, 0, -1.0])),
+    (5, np.array([0, 1, 0.0]),  np.array([-1, 0, 0.0]), np.array([0, 0, -1.0])),
+    (3, np.array([1, 0, 0.0]),  np.array([0, 1, 0.0]),  np.array([0, 0, -1.0])),
+    (4, np.array([-1, 0, 0.0]), np.array([0, -1, 0.0]), np.array([0, 0, -1.0])),
 ]
 
 PIP_LAYOUTS = {
@@ -70,7 +71,8 @@ PIP_LAYOUTS = {
     6: [(-0.48, -0.50), (0.48, -0.50), (-0.48, 0.0), (0.48, 0.0), (-0.48, 0.50), (0.48, 0.50)],
 }
 
-LIGHT_DIR = np.array([-0.42, 0.35, 0.84], dtype=np.float64)
+# Upper-front-left directional light: illuminates +Z (top), -Y (front), and -X (left); shadows +X (right)
+LIGHT_DIR = np.array([-0.42, -0.35, 0.84], dtype=np.float64)
 LIGHT_DIR /= np.linalg.norm(LIGHT_DIR)
 
 
@@ -97,9 +99,9 @@ def all_octahedral_rotations() -> list[np.ndarray]:
 
 
 def read_top_front(R: np.ndarray) -> tuple[int, int]:
-    """Given world-from-local rotation R, return (top_face, front_face)."""
+    """Given world-from-local rotation R, return (top_face (+Z), front_face (-Y))."""
     top_f = max(FACE_NORMALS, key=lambda f: float(np.dot(R @ FACE_NORMALS[f], [0, 0, 1])))
-    front_f = max(FACE_NORMALS, key=lambda f: float(np.dot(R @ FACE_NORMALS[f], [0, 1, 0])))
+    front_f = max(FACE_NORMALS, key=lambda f: float(np.dot(R @ FACE_NORMALS[f], [0, -1, 0])))
     return top_f, front_f
 
 

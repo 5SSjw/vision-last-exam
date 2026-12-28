@@ -23,7 +23,7 @@ audio_removed = true
 video_resolution = "960x540"
 video_fps = 60
 video_duration_sec = 14.0
-reward_rule = "binary pass/fail {0, 1}: 1 iff all 6 final resting dice slots (slot_1..slot_6) match both exact top face and exact front (+Y south) face"
+reward_rule = "binary pass/fail {0, 1}: 1 iff all 6 final resting dice slots (slot_1..slot_6) match both exact top (+Z) face and exact front (-Y south) face"
 
 [agent]
 timeout_sec = 7200

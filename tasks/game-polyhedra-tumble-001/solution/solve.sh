@@ -10,16 +10,16 @@ cat <<'EOF' > "$workspace/answer.json"
       "front": 2
     },
     "slot_2": {
-      "top": 2,
-      "front": 4
+      "top": 5,
+      "front": 3
     },
     "slot_3": {
       "top": 3,
-      "front": 6
+      "front": 1
     },
     "slot_4": {
       "top": 1,
-      "front": 4
+      "front": 3
     },
     "slot_5": {
       "top": 6,
@@ -27,7 +27,7 @@ cat <<'EOF' > "$workspace/answer.json"
     },
     "slot_6": {
       "top": 4,
-      "front": 1
+      "front": 6
     }
   }
 }
