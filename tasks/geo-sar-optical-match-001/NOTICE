@@ -1,0 +1,14 @@
+ESA Copernicus Sentinel-1 RTC & Sentinel-2 L2A Satellite Imagery
+==================================================================
+
+Source: European Space Agency (ESA) Copernicus Programme — Sentinel-1 Radiometrically Terrain-Corrected (RTC) C-band SAR (VV polarization) and Sentinel-2 Level-2A Optical Visual RGB, accessed via Microsoft Planetary Computer STAC API.
+Scenes:
+  - Sentinel-2 L2A: S2B_MSIL2A_20240812T104629_R051_T31UFT_20240812T134520 (2024-08-12 UTC, cloud cover 0.004%)
+  - Sentinel-1 RTC: S1A_IW_GRDH_1SDV_20240929T173335_20240929T173400_055883_06D4A7_rtc (2024-09-29 UTC, ascending orbit)
+Region: Rhine-Meuse-Scheldt Delta, Netherlands (EPSG:32631, 10 m/pixel native grid)
+License: Creative Commons Attribution 4.0 International (CC-BY-4.0) / Copernicus Sentinel Data Terms (https://planetarycomputer.microsoft.com/dataset/sentinel-1-rtc)
+
+Modifications for benchmark evaluation:
+- Co-registered Sentinel-1 VV gamma0 backscatter (converted to log-dB grayscale) onto the native 10 m/px Sentinel-2 UTM grid.
+- Cropped 14 non-overlapping 448x448 true-color optical scenes (10 matched + 4 same-delta distractors) and 10 circularly masked 224x224 SAR chips (R = 108 px) at seeded sub-scene coordinates and continuous oblique azimuth rotations.
+- Stripped all GeoTIFF/EXIF/GPS metadata and exported as anonymized PNGs.

@@ -1,0 +1,44 @@
+schema_version = "1.4"
+artifacts = ["/workspace/answer.json"]
+
+[task]
+name = "vle/geo-sar-optical-match-001"
+version = "1.0.0"
+description = "Cross-modal spaceborne radar-to-optical localization: match 10 circular ESA Sentinel-1 C-band SAR (VV) chips rotated at arbitrary continuous oblique azimuths to 14 larger Sentinel-2 true-color optical satellite scenes (10 true + 4 same-delta distractors), recovering exact scene bijection, continuous alignment azimuth, and sub-scene (x, y) center coordinates."
+keywords = [
+  "sentinel-1",
+  "sentinel-2",
+  "sar-optical",
+  "cross-modal-registration",
+  "remote-sensing",
+  "radar-localization",
+  "multi-image",
+  "hyper-capacity",
+]
+
+[metadata]
+domain = "D05 Civil & Earth Sciences"
+capability = "II. Hyper-Capacity"
+modality = "multi_image"
+audio_removed = true
+image_count = 24
+image_resolution = "448x448"
+source_platform = "ESA Copernicus / Microsoft Planetary Computer (Sentinel-1 RTC & Sentinel-2 L2A)"
+source_id = "S1A-20240929-S2B-20240812-T31UFT-Delta"
+source_license = "CC-BY-4.0"
+face_policy = "strict_zero_face"
+reward_rule = "Exact all-items binary match across 10-of-14 SAR-to-optical bijection, 4 distractors, continuous azimuth alignment within +-4.0 deg, and (cx, cy) Euclidean center localization within <=12.0 px."
+
+[agent]
+timeout_sec = 3600
+
+[environment]
+build_timeout_sec = 600
+cpus = 2
+memory_mb = 4096
+storage_mb = 4096
+workdir = "/workspace"
+network_mode = "public"
+
+[verifier]
+timeout_sec = 120

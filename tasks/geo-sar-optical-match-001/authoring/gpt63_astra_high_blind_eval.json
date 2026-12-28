@@ -1,0 +1,178 @@
+{
+  "task": "geo-sar-optical-match-001",
+  "model": "gpt-6.3-astra",
+  "reasoning_effort": "high",
+  "agent_mode": "airgapped_coding_multimodal",
+  "web_search": 0,
+  "turns_used": 12,
+  "elapsed_sec": 531.17,
+  "total_prompt_tokens": 75604,
+  "total_completion_tokens": 5216,
+  "reward": 0,
+  "verifier_report": {
+    "passed": false,
+    "reason": "optical_partition_invalid"
+  },
+  "completed_submission_breakdown": {
+    "distractors_matched": 1,
+    "scenes_matched": 5,
+    "azimuths_within_tol": 3,
+    "centers_within_tol": 3,
+    "full_matches": 3,
+    "per_sar": {
+      "s_01": {
+        "pred_optical": "o_05",
+        "scene_ok": false,
+        "azimuth_err_deg": 22.4,
+        "azimuth_ok": false,
+        "center_err_px": 37.58,
+        "center_ok": false
+      },
+      "s_02": {
+        "pred_optical": "o_02",
+        "scene_ok": true,
+        "azimuth_err_deg": 29.9,
+        "azimuth_ok": false,
+        "center_err_px": 33.2,
+        "center_ok": false
+      },
+      "s_03": {
+        "pred_optical": "o_01",
+        "scene_ok": true,
+        "azimuth_err_deg": 0.1,
+        "azimuth_ok": true,
+        "center_err_px": 0.71,
+        "center_ok": true
+      },
+      "s_04": {
+        "pred_optical": "o_03",
+        "scene_ok": true,
+        "azimuth_err_deg": 0.6,
+        "azimuth_ok": true,
+        "center_err_px": 3.54,
+        "center_ok": true
+      },
+      "s_05": {
+        "pred_optical": "o_10",
+        "scene_ok": true,
+        "azimuth_err_deg": 17.8,
+        "azimuth_ok": false,
+        "center_err_px": 37.32,
+        "center_ok": false
+      },
+      "s_06": {
+        "pred_optical": "o_04",
+        "scene_ok": false,
+        "azimuth_err_deg": 87.6,
+        "azimuth_ok": false,
+        "center_err_px": 119.74,
+        "center_ok": false
+      },
+      "s_07": {
+        "pred_optical": "o_08",
+        "scene_ok": false,
+        "azimuth_err_deg": 37.3,
+        "azimuth_ok": false,
+        "center_err_px": 48.09,
+        "center_ok": false
+      },
+      "s_08": {
+        "pred_optical": "o_13",
+        "scene_ok": true,
+        "azimuth_err_deg": 1.4,
+        "azimuth_ok": true,
+        "center_err_px": 2.12,
+        "center_ok": true
+      },
+      "s_09": {
+        "pred_optical": "o_11",
+        "scene_ok": false,
+        "azimuth_err_deg": 53.3,
+        "azimuth_ok": false,
+        "center_err_px": 28.47,
+        "center_ok": false
+      },
+      "s_10": {
+        "pred_optical": "o_14",
+        "scene_ok": false,
+        "azimuth_err_deg": 38.1,
+        "azimuth_ok": false,
+        "center_err_px": 195.97,
+        "center_ok": false
+      }
+    }
+  },
+  "failure_attribution": "Airgapped GPT-6.3 Astra High completed cleanly in 12 turns (531.2 s, zero API errors) and submitted a full answer.json that proved exact understanding of the coordinate and CCW azimuth conventions (nailing s_03 at 0.1 deg / 0.7 px, s_04 at 0.6 deg / 3.5 px, and s_08 at 1.4 deg / 2.1 px), yet achieved only 3/10 full matches (5/10 scenes, 1/4 distractors, reward=0). Its un-masked/un-despeckled template matching failed on the remaining 7 C-band SAR chips under speckle noise, radiometric inversion, continuous oblique headings, and same-delta distractor confusion, whereas the independent executable blind solver (solution/solve.sh) scores reward=1 with 10/10 scenes, 4/4 distractors, 1.10 deg max azimuth error, and 2.55 px max center error.",
+  "turn_summary": [
+    {
+      "turn": 1,
+      "tool_names": [
+        "run_shell"
+      ]
+    },
+    {
+      "turn": 2,
+      "tool_names": [
+        "run_shell"
+      ]
+    },
+    {
+      "turn": 3,
+      "tool_names": [
+        "view_image"
+      ]
+    },
+    {
+      "turn": 4,
+      "tool_names": [
+        "run_shell"
+      ]
+    },
+    {
+      "turn": 5,
+      "tool_names": [
+        "view_image"
+      ]
+    },
+    {
+      "turn": 6,
+      "tool_names": [
+        "run_shell"
+      ]
+    },
+    {
+      "turn": 7,
+      "tool_names": [
+        "run_shell"
+      ]
+    },
+    {
+      "turn": 8,
+      "tool_names": [
+        "run_shell"
+      ]
+    },
+    {
+      "turn": 9,
+      "tool_names": [
+        "run_shell"
+      ]
+    },
+    {
+      "turn": 10,
+      "tool_names": [
+        "run_shell"
+      ]
+    },
+    {
+      "turn": 11,
+      "tool_names": [
+        "run_shell"
+      ]
+    },
+    {
+      "turn": 12,
+      "tool_names": []
+    }
+  ]
+}

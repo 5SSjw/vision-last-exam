@@ -1,0 +1,263 @@
+{
+  "source": "ESA Copernicus Sentinel-1 RTC (VV) & Sentinel-2 L2A (Visual RGB) via Microsoft Planetary Computer",
+  "license": "CC-BY-4.0",
+  "stac_metadata": {
+    "s2_id": "S2B_MSIL2A_20240812T104629_R051_T31UFT_20240812T134520",
+    "s2_datetime": "2024-08-12T10:46:29.024000Z",
+    "s2_cloud_cover": 0.004353,
+    "s1_id": "S1A_IW_GRDH_1SDV_20240929T173335_20240929T173400_055883_06D4A7_rtc",
+    "s1_datetime": "2024-09-29T17:33:48.361767Z",
+    "s1_orbit": "ascending",
+    "crs": "EPSG:32631",
+    "shape_hw": [
+      2800,
+      2800
+    ],
+    "pixel_size_m": 10.0,
+    "region": "Rhine-Meuse-Scheldt Delta (Rotterdam-Dordrecht, Netherlands)"
+  },
+  "image_count": 24,
+  "sar_resolution": "224x224",
+  "optical_resolution": "448x448",
+  "circular_aperture_radius_px": 108.0,
+  "total_asset_bytes": 5866569,
+  "seed": 20261231,
+  "optical_scenes": {
+    "o_01": {
+      "grid_rc": [
+        2,
+        2
+      ],
+      "origin_yx": [
+        896,
+        896
+      ],
+      "role": "true"
+    },
+    "o_02": {
+      "grid_rc": [
+        0,
+        4
+      ],
+      "origin_yx": [
+        0,
+        1792
+      ],
+      "role": "true"
+    },
+    "o_03": {
+      "grid_rc": [
+        4,
+        2
+      ],
+      "origin_yx": [
+        1792,
+        896
+      ],
+      "role": "true"
+    },
+    "o_04": {
+      "grid_rc": [
+        1,
+        3
+      ],
+      "origin_yx": [
+        448,
+        1344
+      ],
+      "role": "true"
+    },
+    "o_05": {
+      "grid_rc": [
+        0,
+        0
+      ],
+      "origin_yx": [
+        0,
+        0
+      ],
+      "role": "true"
+    },
+    "o_06": {
+      "grid_rc": [
+        0,
+        3
+      ],
+      "origin_yx": [
+        0,
+        1344
+      ],
+      "role": "true"
+    },
+    "o_07": {
+      "grid_rc": [
+        4,
+        5
+      ],
+      "origin_yx": [
+        1792,
+        2240
+      ],
+      "role": "true"
+    },
+    "o_08": {
+      "grid_rc": [
+        2,
+        1
+      ],
+      "origin_yx": [
+        896,
+        448
+      ],
+      "role": "true"
+    },
+    "o_09": {
+      "grid_rc": [
+        3,
+        4
+      ],
+      "origin_yx": [
+        1344,
+        1792
+      ],
+      "role": "distractor"
+    },
+    "o_10": {
+      "grid_rc": [
+        2,
+        5
+      ],
+      "origin_yx": [
+        896,
+        2240
+      ],
+      "role": "true"
+    },
+    "o_11": {
+      "grid_rc": [
+        1,
+        0
+      ],
+      "origin_yx": [
+        448,
+        0
+      ],
+      "role": "distractor"
+    },
+    "o_12": {
+      "grid_rc": [
+        0,
+        1
+      ],
+      "origin_yx": [
+        0,
+        448
+      ],
+      "role": "distractor"
+    },
+    "o_13": {
+      "grid_rc": [
+        3,
+        3
+      ],
+      "origin_yx": [
+        1344,
+        1344
+      ],
+      "role": "true"
+    },
+    "o_14": {
+      "grid_rc": [
+        3,
+        2
+      ],
+      "origin_yx": [
+        1344,
+        896
+      ],
+      "role": "distractor"
+    }
+  },
+  "sar_chips": {
+    "s_01": {
+      "optical": "o_06",
+      "azimuth_deg": 40.4,
+      "center_xy": [
+        215,
+        187
+      ]
+    },
+    "s_02": {
+      "optical": "o_02",
+      "azimuth_deg": 87.9,
+      "center_xy": [
+        212,
+        185
+      ]
+    },
+    "s_03": {
+      "optical": "o_01",
+      "azimuth_deg": 79.9,
+      "center_xy": [
+        280,
+        181
+      ]
+    },
+    "s_04": {
+      "optical": "o_03",
+      "azimuth_deg": 204.6,
+      "center_xy": [
+        235,
+        241
+      ]
+    },
+    "s_05": {
+      "optical": "o_10",
+      "azimuth_deg": 329.8,
+      "center_xy": [
+        246,
+        295
+      ]
+    },
+    "s_06": {
+      "optical": "o_05",
+      "azimuth_deg": 227.6,
+      "center_xy": [
+        292,
+        270
+      ]
+    },
+    "s_07": {
+      "optical": "o_04",
+      "azimuth_deg": 88.7,
+      "center_xy": [
+        174,
+        223
+      ]
+    },
+    "s_08": {
+      "optical": "o_13",
+      "azimuth_deg": 117.4,
+      "center_xy": [
+        188,
+        157
+      ]
+    },
+    "s_09": {
+      "optical": "o_07",
+      "azimuth_deg": 76.7,
+      "center_xy": [
+        272,
+        260
+      ]
+    },
+    "s_10": {
+      "optical": "o_08",
+      "azimuth_deg": 189.9,
+      "center_xy": [
+        305,
+        179
+      ]
+    }
+  }
+}
