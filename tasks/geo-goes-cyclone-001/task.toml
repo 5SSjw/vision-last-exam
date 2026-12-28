@@ -1,0 +1,45 @@
+schema_version = "1.4"
+artifacts = ["/workspace/answer.json"]
+
+[task]
+name = "vle/geo-goes-cyclone-001"
+version = "1.0.0"
+description = "4D spatiotemporal cross-spectral tropical cyclone video synchronization: localize 8 off-center, O(2)-reflected, continuously rotated, and temporally reversed 10-minute GOES-16 Water-Vapor (6.2 um) clips inside a continuous 100-minute Thermal-IR (10.3 um) Category 5 hurricane video while rejecting 2 real out-of-window distractors."
+keywords = [
+  "goes-16",
+  "tropical-cyclone",
+  "hurricane-eyewall",
+  "cross-spectral-video",
+  "spatiotemporal-synchronization",
+  "meteorology",
+  "silent-video",
+  "super-decoding",
+]
+
+[metadata]
+domain = "D05 Civil & Earth Sciences"
+capability = "III. Super-Decoding"
+modality = "silent_video"
+audio_removed = true
+video_resolution = "320x320"
+video_fps = 6
+video_duration_sec = 36.67
+source_platform = "NOAA GOES-16 ABI-L1b-RadM (NODD Open Data)"
+source_id = "GOES16-ABI-M2-2024282-Milton-C13-C08"
+source_license = "Public-Domain-US-Government"
+face_policy = "strict_zero_face"
+reward_rule = "Exact all-items binary match across 2 out-of-window distractors, 8 matched clips' direction (forward/reversed) and O(2) mirrored parity (bool), start_frame within +-2 frames (+-2 min), and continuous azimuth alignment within +-4.0 deg."
+
+[agent]
+timeout_sec = 3600
+
+[environment]
+build_timeout_sec = 600
+cpus = 2
+memory_mb = 4096
+storage_mb = 4096
+workdir = "/workspace"
+network_mode = "public"
+
+[verifier]
+timeout_sec = 120

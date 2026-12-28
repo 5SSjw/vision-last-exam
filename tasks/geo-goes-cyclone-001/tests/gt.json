@@ -1,0 +1,58 @@
+{
+  "distractors": [
+    "q_07",
+    "q_09"
+  ],
+  "matches": {
+    "q_01": {
+      "start_frame": 16,
+      "direction": "forward",
+      "mirrored": false,
+      "azimuth_deg": 299.7
+    },
+    "q_02": {
+      "start_frame": 86,
+      "direction": "forward",
+      "mirrored": true,
+      "azimuth_deg": 204.4
+    },
+    "q_03": {
+      "start_frame": 28,
+      "direction": "reversed",
+      "mirrored": false,
+      "azimuth_deg": 204.6
+    },
+    "q_04": {
+      "start_frame": 64,
+      "direction": "reversed",
+      "mirrored": false,
+      "azimuth_deg": 161.9
+    },
+    "q_05": {
+      "start_frame": 76,
+      "direction": "reversed",
+      "mirrored": true,
+      "azimuth_deg": 40.4
+    },
+    "q_06": {
+      "start_frame": 52,
+      "direction": "reversed",
+      "mirrored": false,
+      "azimuth_deg": 227.7
+    },
+    "q_08": {
+      "start_frame": 4,
+      "direction": "reversed",
+      "mirrored": false,
+      "azimuth_deg": 73.3
+    },
+    "q_10": {
+      "start_frame": 40,
+      "direction": "reversed",
+      "mirrored": false,
+      "azimuth_deg": 137.3
+    }
+  },
+  "start_frame_tolerance": 2,
+  "azimuth_tolerance_deg": 4.0
+}

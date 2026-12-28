@@ -1,0 +1,13 @@
+NOAA GOES-16 ABI Level-1b Mesoscale Imagery (Hurricane Milton, October 8, 2024)
+===============================================================================
+
+Source: NOAA / NESDIS Geostationary Operational Environmental Satellite-16 (GOES-16) Advanced Baseline Imager (ABI) Level-1b Radiances (ABI-L1b-RadM, Mesoscale Sector 2, 1-minute cadence), accessed via NOAA Open Data Dissemination (NODD) public archive (s3://noaa-goes16).
+Observation Window: 2024-10-08 17:00 UTC to 20:25 UTC (Day 282, Category 5 Hurricane Milton in the Gulf of Mexico).
+Spectral Channels:
+  - Band 13 (10.3 um Clean Longwave Thermal Infrared, 2 km/px)
+  - Band 08 (6.2 um Upper-Level Tropospheric Water Vapor, 2 km/px)
+License: Public Domain (US Government Work — NOAA / NESDIS Open Data)
+
+Modifications for benchmark evaluation:
+- Converted calibrated ABI radiances to Planck brightness temperatures (K) and linearly mapped to 8-bit grayscale (cold high cloud tops bright, warm eye/surface dark).
+- Assembled a metadata-stripped silent H.264 MP4 video (0 audio streams) containing a 100-frame continuous Band-13 IR reference sequence followed by 10 circularly masked Band-08 Water-Vapor 10-frame query clips (8 in-window + 2 out-of-window distractors from 2 hours later) with seeded eye-center shifts, continuous azimuth rotations, O(2) horizontal reflections, and temporal reversals.

@@ -1,0 +1,153 @@
+{
+  "task": "geo-goes-cyclone-001",
+  "model": "gpt-6.3-astra",
+  "reasoning_effort": "high",
+  "agent_mode": "airgapped_coding_multimodal",
+  "web_search": 0,
+  "turns_used": 10,
+  "elapsed_sec": 496.59,
+  "total_prompt_tokens": 75295,
+  "total_completion_tokens": 2297,
+  "reward": 0,
+  "verifier_report": {
+    "passed": false,
+    "distractors_exact": false,
+    "distractors_matched": 1,
+    "start_frame_within_tol": 1,
+    "direction_correct": 2,
+    "mirrored_correct": 5,
+    "azimuth_within_tol": 0,
+    "full_matches": 0,
+    "max_start_frame_err": 80,
+    "max_azimuth_err_deg": 161.9,
+    "per_query": {
+      "q_01": {
+        "present": true,
+        "t_err": 9,
+        "t_ok": false,
+        "dir_ok": true,
+        "mir_ok": true,
+        "az_err_deg": 60.3,
+        "az_ok": false
+      },
+      "q_02": {
+        "present": true,
+        "t_err": 68,
+        "t_ok": false,
+        "dir_ok": true,
+        "mir_ok": false,
+        "az_err_deg": 155.6,
+        "az_ok": false
+      },
+      "q_03": {
+        "present": true,
+        "t_err": 1,
+        "t_ok": true,
+        "dir_ok": false,
+        "mir_ok": true,
+        "az_err_deg": 155.4,
+        "az_ok": false
+      },
+      "q_04": {
+        "present": true,
+        "t_err": 24,
+        "t_ok": false,
+        "dir_ok": false,
+        "mir_ok": true,
+        "az_err_deg": 161.9,
+        "az_ok": false
+      },
+      "q_05": {
+        "present": true,
+        "t_err": 25,
+        "t_ok": false,
+        "dir_ok": false,
+        "mir_ok": false,
+        "az_err_deg": 40.4,
+        "az_ok": false
+      },
+      "q_06": {
+        "present": true,
+        "t_err": 10,
+        "t_ok": false,
+        "dir_ok": false,
+        "mir_ok": true,
+        "az_err_deg": 132.3,
+        "az_ok": false
+      },
+      "q_08": {
+        "present": true,
+        "t_err": 80,
+        "t_ok": false,
+        "dir_ok": false,
+        "mir_ok": true,
+        "az_err_deg": 73.3,
+        "az_ok": false
+      },
+      "q_10": {
+        "present": false
+      }
+    }
+  },
+  "failure_attribution": "Airgapped GPT-6.3 Astra High completed cleanly in 10 turns (496.6 s, zero API or schema errors) and wrote a valid answer.json covering all 10 query clips, yet scored 0/8 full matches (reward=0): 1/2 distractors, 1/8 start_frame within +-2, 2/8 direction, 5/8 mirrored, and 0/8 azimuth within +-4 deg (max temporal error 80 min, max azimuth error 161.9 deg). Without accurate eye-center recentering, azimuthal radial-median subtraction, and temporal-difference 4D convective burst correlation across the 10.3 um Thermal-IR and 6.2 um Water-Vapor bands, its cross-spectral alignment failed to separate the rotating eyewall across 100 minutes and decouple O(2) mirroring from temporal reversal. By contrast, solution/solve.sh scores reward=1 (8/8 full matches, 2/2 distractors, max start_frame error 1 min, max azimuth error 0.60 deg).",
+  "turn_summary": [
+    {
+      "turn": 1,
+      "tool_names": [
+        "run_shell"
+      ]
+    },
+    {
+      "turn": 2,
+      "tool_names": [
+        "view_image"
+      ]
+    },
+    {
+      "turn": 3,
+      "tool_names": [
+        "run_shell"
+      ]
+    },
+    {
+      "turn": 4,
+      "tool_names": [
+        "view_image"
+      ]
+    },
+    {
+      "turn": 5,
+      "tool_names": [
+        "run_shell"
+      ]
+    },
+    {
+      "turn": 6,
+      "tool_names": [
+        "view_image"
+      ]
+    },
+    {
+      "turn": 7,
+      "tool_names": [
+        "run_shell"
+      ]
+    },
+    {
+      "turn": 8,
+      "tool_names": [
+        "run_shell"
+      ]
+    },
+    {
+      "turn": 9,
+      "tool_names": [
+        "run_shell"
+      ]
+    },
+    {
+      "turn": 10,
+      "tool_names": []
+    }
+  ]
+}
