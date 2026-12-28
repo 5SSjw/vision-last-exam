@@ -1,25 +1,37 @@
 #!/usr/bin/env python3
 """Zero-prior self-calibrating blind 3D SO(3) solver for game-polyhedra-tumble-001.
 
-Derives ALL scene parameters exclusively from /workspace/input.mp4 (and the right-handed
-Western die convention stated in instruction.md) with ZERO undisclosed camera parameters,
-ZERO undisclosed lighting parameters, and ZERO predefined rotation templates:
+Derives ALL scene parameters and motion profiles exclusively from /workspace/input.mp4
+(plus the standard right-handed Western die convention stated in instruction.md), with:
+- ZERO undisclosed camera parameters,
+- ZERO undisclosed lighting parameters,
+- ZERO predefined rotation templates,
+- ZERO hardcoded motion interpolation formulas (no assumed 3u^2 - 2u^3 or sin(pi*u)).
 
+Pipeline:
 1. Initial (top, front) pip decoding: directly from Frame 0 segmented face polygons + gold pixels.
-2. Directional lighting calibration: solved directly from the 4 orthogonal resting face
+2. Directional lighting calibration: closed-form inversion from the 4 orthogonal resting face
    luminances (+Z, -Y, +X, -X) observed on the first blank resting frame.
 3. Camera intrinsics & extrinsics (focal length, camera Y/Z, look-at pitch, slot spacing in
    dimensionless unit-cube scale edge = 1.0): fitted directly to the 6 resting cube silhouettes
-   and internal face bevel boundaries on the blank resting frame.
-4. Per-round 3D SO(3) rotation + lift-height recovery: continuous optimization over unconstrained
-   axis-angle vectors omega in R^3 (seeded via a world-axis-agnostic Fibonacci sphere, followed by
-   continuous Nelder-Mead refinement in R^3), then projected to the nearest resting axis-aligned
-   cube orientation in the octahedral group O subset SO(3) at each end-of-round settle pause.
+   and internal bevel borders on the blank resting frame.
+4. Empirical non-parametric motion profiles:
+   - Rotational/horizontal easing curve s_emp(u) derived directly from the median normalized
+     horizontal displacement (x(u) - x(0)) / (x(1) - x(0)) of all swapping cubes across rounds.
+   - Vertical lift profile z_emp(u) derived directly from the median back-projected vertical
+     screen elevation of all static-slot cubes across rounds.
+5. Per-round 3D SO(3) rotation recovery: isolates each cube's connected component (preventing
+   neighbor bleed), aligns projected silhouette centers to eliminate 2D-vs-3D centroid bias,
+   and optimizes unconstrained continuous rotation vectors omega in R^3 (world-axis-agnostic
+   Fibonacci-hemisphere seeds across [-pi, +pi], Gaussian-smoothed Nelder-Mead followed by
+   sharp polish), projecting each settled end-of-round pose to the nearest resting axis-aligned
+   orientation in O subset SO(3).
 """
 from __future__ import annotations
 
 import json
 import math
+import platform
 import subprocess
 import sys
 import tempfile
@@ -28,6 +40,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+import scipy
 from scipy.optimize import linear_sum_assignment, minimize
 
 TASK_DIR = Path(__file__).resolve().parent.parent
@@ -55,7 +68,7 @@ FACE_DEFS = [
     (np.array([-1.0, 0.0, 0.0]), np.array([0.0, -1.0, 0.0]), np.array([0.0, 0.0, -1.0])),
 ]
 
-# Precompute all 24 proper cube orientations in O subset SO(3)
+
 def _all_octahedral_rotations() -> list[np.ndarray]:
     rots = []
     axes = [
@@ -91,11 +104,7 @@ def build_R_from_top_front(top_f: int, front_f: int) -> np.ndarray:
     """Recover exact R in O subset SO(3) mapping local face normals to (+Z top, -Y front)."""
     n_t = FACE_NORMALS[top_f]
     n_f = FACE_NORMALS[front_f]
-    # World right (+X) = (-Y) x (+Z) = n_front x n_top -> wait: (-Y) x (+Z) = -X!
-    # Check: (+Z) x (-Y) = +X -> n_right = n_top x n_front!
     n_r = np.cross(n_t, n_f)
-    # Rows of R map local vectors to world (+X, +Y, +Z):
-    # R @ n_r = (1,0,0), R @ (-n_f) = (0,1,0), R @ n_t = (0,0,1)
     R = np.vstack([n_r, -n_f, n_t])
     assert abs(float(np.linalg.det(R)) - 1.0) < 1e-6
     return R
@@ -163,13 +172,19 @@ def render_unit_cube_patch(
     center_w: np.ndarray,
     R: np.ndarray,
     roi_box: tuple[int, int, int, int],
+    align_center: tuple[float, float] | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Render a unit cube into roi_box=(x0,y0,x1,y1) using exclusively self-calibrated camera & lighting."""
+    """Render a unit cube into roi_box=(x0,y0,x1,y1) using exclusively self-calibrated camera & lighting.
+
+    If align_center=(tcx, tcy) is supplied, shifts the projected 2D polygons by the sub-pixel
+    bounding-box center residual so 2D-silhouette vs 3D-center parallax cannot bias orientation fits.
+    """
     x0, y0, x1, y1 = roi_box
     rw, rh = x1 - x0, y1 - y0
     patch = np.zeros((rh, rw), dtype=np.uint8)
     mask = np.zeros((rh, rw), dtype=np.uint8)
     faces = []
+    all_pts = []
     for n_loc, u_loc, v_loc in FACE_DEFS:
         n_w = R @ n_loc
         fc_w = center_w + CUBE_HALF * n_w
@@ -192,16 +207,26 @@ def render_unit_cube_patch(
         spec = max(0.0, float(np.dot(n_w, hvec))) ** 24
         gval = int(np.clip(amb + diff * ndotl + spec_k * spec, 0.0, 255.0))
         faces.append((depth, q2d, gval))
+        all_pts.append(q2d)
+
+    shift = np.zeros((1, 2), dtype=np.float64)
+    if align_center is not None and all_pts:
+        pts_cat = np.vstack(all_pts)
+        rcx = 0.5 * (float(np.min(pts_cat[:, 0])) + float(np.max(pts_cat[:, 0])))
+        rcy = 0.5 * (float(np.min(pts_cat[:, 1])) + float(np.max(pts_cat[:, 1])))
+        shift[0, 0] = align_center[0] - rcx
+        shift[0, 1] = align_center[1] - rcy
+
     faces.sort(key=lambda item: -item[0])
     for _, q2d, gval in faces:
-        pi = np.round(q2d).astype(np.int32)
+        pi = np.round(q2d + shift).astype(np.int32)
         cv2.fillConvexPoly(patch, pi, gval)
         cv2.polylines(patch, [pi], True, edge_gray, 2)
         cv2.fillConvexPoly(mask, pi, 255)
     return patch, mask
 
 
-def find_blank_rest_frame(frames: list[np.ndarray], grays: list[np.ndarray]) -> int:
+def find_blank_rest_frame(frames: list[np.ndarray], grays: list[np.ndarray], quiet_diff: float) -> int:
     """Automatically locate the first resting frame after gold calibration pips vanish and before motion starts."""
     nf = len(frames)
     for f in range(5, nf - 5):
@@ -209,7 +234,7 @@ def find_blank_rest_frame(frames: list[np.ndarray], grays: list[np.ndarray]) -> 
         b, r = fr[..., 0].astype(np.int16), fr[..., 2].astype(np.int16)
         gold_px = int(np.sum((r - b > 80) & (r > 160)))
         motion = float(np.mean(np.abs(grays[f] - grays[f - 1])))
-        if gold_px == 0 and motion < 0.35:
+        if gold_px == 0 and motion < quiet_diff + 0.45:
             return f
     raise RuntimeError("Could not locate blank resting frame automatically.")
 
@@ -219,24 +244,21 @@ def segment_resting_cubes_and_faces(
     bg_med: float,
 ) -> list[dict]:
     """Segment the 6 resting cubes and their individual visible polygonal faces purely from pixel intensities."""
-    cube_mask = (blank_gray > bg_med + 36.0).astype(np.uint8) * 255
+    cube_mask = (blank_gray > bg_med + 28.0).astype(np.uint8) * 255
     cube_mask = cv2.morphologyEx(cube_mask, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
     cube_mask = cv2.morphologyEx(cube_mask, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
-    num, labels, stats, centroids = cv2.connectedComponentsWithStats(cube_mask)
+    num, _, stats, centroids = cv2.connectedComponentsWithStats(cube_mask)
     comps = []
     for i in range(1, num):
         if stats[i, cv2.CC_STAT_AREA] >= 1500:
-            x, y, w, h, area = stats[i]
+            x, y, w, h, _ = stats[i]
             comps.append((float(centroids[i][0]), float(centroids[i][1]), int(x), int(y), int(w), int(h), i))
     comps.sort(key=lambda item: item[0])
     assert len(comps) == 6, f"Expected 6 resting cubes, found {len(comps)}"
 
-    # Within each cube bounding box, threshold above the dark bevel lines (~bg_med + 32)
-    # and erode slightly to cleanly isolate each visible polygonal face.
     cube_infos = []
-    for s, (cx, cy, x, y, w, h, cid) in enumerate(comps):
+    for s, (cx, cy, x, y, w, h, _) in enumerate(comps):
         roi = blank_gray[y : y + h, x : x + w]
-        # Bevel edge gray is ~54, dimmest face is ~75; threshold at bg_med + 34 cleanly splits faces!
         fmask = (roi > bg_med + 34.0).astype(np.uint8) * 255
         fmask = cv2.erode(fmask, np.ones((3, 3), np.uint8))
         fn, flab, fstats, fcent = cv2.connectedComponentsWithStats(fmask)
@@ -252,9 +274,6 @@ def segment_resting_cubes_and_faces(
             full_mask[y : y + h, x : x + w] = (flab == fi).astype(np.uint8) * 255
             faces.append({"cx": fcx, "cy": fcy, "area": area, "lum": lum, "mask": full_mask})
 
-        # Classify faces purely by 2D geometry within the cube:
-        # Center-column faces (|fcx - cx| < 0.22 * w): upper is +Z (top), lower is -Y (front)
-        # Side faces (|fcx - cx| >= 0.22 * w): right is +X, left is -X
         center_faces = [fa for fa in faces if abs(fa["cx"] - cx) < 0.22 * w]
         side_faces = [fa for fa in faces if abs(fa["cx"] - cx) >= 0.22 * w]
         center_faces.sort(key=lambda fa: fa["cy"])
@@ -282,7 +301,6 @@ def decode_initial_orientations(frame0: np.ndarray, cube_infos: list[dict]) -> l
     gold_all = ((r - b > 80) & (r > 160)).astype(np.uint8) * 255
 
     def count_pips(face_mask: np.ndarray) -> int:
-        # Erode slightly to avoid boundary bleed
         inner = cv2.erode(face_mask, np.ones((3, 3), np.uint8))
         g = cv2.bitwise_and(gold_all, inner)
         n, _, st, _ = cv2.connectedComponentsWithStats(g)
@@ -303,7 +321,7 @@ def decode_initial_orientations(frame0: np.ndarray, cube_infos: list[dict]) -> l
 
 
 def self_calibrate_lighting(cube_infos: list[dict], blank_gray: np.ndarray) -> tuple[np.ndarray, float, float, float, int]:
-    """Derive ambient, diffuse, specular, bevel edge gray, and 3D light direction from the 4 orthogonal resting faces."""
+    """Derive ambient, diffuse, bevel edge gray, and 3D light direction from the 4 orthogonal resting faces."""
     by_norm: dict[str, list[float]] = {"+Z": [], "-Y": [], "+X": [], "-X": []}
     for info in cube_infos:
         for k, fa in info["faces"].items():
@@ -314,7 +332,6 @@ def self_calibrate_lighting(cube_infos: list[dict], blank_gray: np.ndarray) -> t
     I_left = float(np.median(by_norm["-X"]))
     I_right = float(np.median(by_norm["+X"]))
 
-    # Measure bevel edge gray between top and front faces directly
     bevel_vals = []
     for info in cube_infos:
         m_top = cv2.dilate(info["faces"]["+Z"]["mask"], np.ones((7, 7), np.uint8))
@@ -324,16 +341,14 @@ def self_calibrate_lighting(cube_infos: list[dict], blank_gray: np.ndarray) -> t
             bevel_vals.append(float(np.percentile(blank_gray[seam], 15)))
     edge_gray = int(round(float(np.median(bevel_vals)))) if bevel_vals else 54
 
-    # Closed-form Lambertian inversion on the 4 orthogonal resting face normals:
-    # Since +X and -X are opposite, at least one has dot(n, L) <= 0 and directly measures ambient!
     amb = min(I_left, I_right)
-    lx_raw = (I_right - amb) - (I_left - amb)   # positive if +X lit, negative if -X lit
-    ly_raw = -(I_front - amb)                    # front is -Y, so lit front implies Ly < 0
-    lz_raw = max(0.0, I_top - amb)               # top is +Z
+    lx_raw = (I_right - amb) - (I_left - amb)
+    ly_raw = -(I_front - amb)
+    lz_raw = max(0.0, I_top - amb)
     v = np.array([lx_raw, ly_raw, lz_raw], dtype=np.float64)
     diff = float(np.linalg.norm(v))
     light_dir = v / max(diff, 1e-6)
-    spec_k = 0.0  # refined jointly if needed; Lambertian already fits within ~2 gray levels!
+    spec_k = 0.0
 
     print(
         f"  Self-calibrated lighting from 4 orthogonal faces "
@@ -352,25 +367,23 @@ def self_calibrate_camera(
     amb: float,
     diff: float,
     edge_gray: int,
-) -> tuple[SelfCalibratedCamera, float, float, float, float]:
+) -> tuple[SelfCalibratedCamera, float, float, float, float, np.ndarray]:
     """Fit dimensionless pinhole camera (f_px, cam_y, cam_z, tgt_z, slot_spacing) & specular gain directly to blank rest frame."""
     h, w = blank_gray.shape
-    # Build target observation patch covering all 6 resting cubes, zeroing dark table background
     xs = [info["bbox"][0] for info in cube_infos] + [info["bbox"][2] for info in cube_infos]
     ys = [info["bbox"][1] for info in cube_infos] + [info["bbox"][3] for info in cube_infos]
     x0 = max(0, min(xs) - 16)
     y0 = max(0, min(ys) - 16)
     x1 = min(w, max(xs) + 16)
     y1 = min(h, max(ys) + 16)
-    # Use dilated connected-component mask of the 6 cubes (so bevel borders are kept while table rings are excluded)
-    cube_fg_mask = (blank_gray > bg_med + 34.0).astype(np.uint8) * 255
+
+    cube_fg_mask = (blank_gray > bg_med + 28.0).astype(np.uint8) * 255
     cube_fg_mask = cv2.morphologyEx(cube_fg_mask, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
     cube_fg_mask = cv2.dilate(cube_fg_mask, np.ones((3, 3), np.uint8))
     obs_crop = blank_gray[y0:y1, x0:x1]
     mask_crop = cube_fg_mask[y0:y1, x0:x1] > 0
     obs_fg = np.where(mask_crop, obs_crop, 0.0).astype(np.float32)
 
-    # Rough visual initialization directly from pixel geometry:
     cxs = [info["cx"] for info in cube_infos]
     dx_px = float(np.median(np.diff(cxs)))
     w_px = float(np.median([info["bbox"][2] - info["bbox"][0] for info in cube_infos]))
@@ -381,8 +394,6 @@ def self_calibrate_camera(
 
     I_eye = np.eye(3, dtype=np.float64)
 
-    # Reparameterize by (f_px, px_scale = f_px / cam_dist, elev, tgt_z, d_slot, spec_k)
-    # so apparent cube size (px_scale) is orthogonal to perspective foreshortening (f_px).
     def render_all_six(params: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         f_px, px_scale, elev, tgt_z, d_slot, spec_k = params
         cam_dist = f_px / px_scale
@@ -412,7 +423,14 @@ def self_calibrate_camera(
 
     def loss_fn(params: np.ndarray) -> float:
         f_px, px_scale, elev, tgt_z, d_slot, spec_k = params
-        if not (450.0 < f_px < 3500.0 and 30.0 < px_scale < 200.0 and 0.25 < elev < 1.35 and 1.2 < d_slot < 3.5 and -2.0 < tgt_z < 3.0 and -5.0 <= spec_k <= 80.0):
+        if not (
+            450.0 < f_px < 3500.0
+            and 30.0 < px_scale < 200.0
+            and 0.25 < elev < 1.35
+            and 1.2 < d_slot < 3.5
+            and -2.0 < tgt_z < 3.0
+            and -5.0 <= spec_k <= 80.0
+        ):
             return 1e6
         rend, _ = render_all_six(params)
         return float(np.mean(np.abs(rend.astype(np.float32) - obs_fg)))
@@ -434,22 +452,22 @@ def self_calibrate_camera(
     cam_z = cam_dist * math.sin(elev)
     cam = SelfCalibratedCamera(w, h, f_px, cam_y, cam_z, tgt_z)
 
-    rend_final, rmask = render_all_six(res.x)
+    _, rmask = render_all_six(res.x)
     obs_mask = obs_fg > 0
     iou = float(np.sum((rmask > 0) & obs_mask)) / max(1.0, float(np.sum((rmask > 0) | obs_mask)))
 
-    # Refine (amb, diff, spec_k, Lx, Ly, Lz) directly on the 4 observed orthogonal face luminances + camera view vecs
+    # Refine Blinn-Phong lighting using self-calibrated camera view vectors
     obs_faces = []
+    n_map = {
+        "+Z": np.array([0.0, 0.0, 1.0]),
+        "-Y": np.array([0.0, -1.0, 0.0]),
+        "+X": np.array([1.0, 0.0, 0.0]),
+        "-X": np.array([-1.0, 0.0, 0.0]),
+    }
     for info in cube_infos:
         wx = (info["slot"] - 2.5) * d_slot
         cw = np.array([wx, 0.0, CUBE_HALF])
         for k, fa in info["faces"].items():
-            n_map = {
-                "+Z": np.array([0.0, 0.0, 1.0]),
-                "-Y": np.array([0.0, -1.0, 0.0]),
-                "+X": np.array([1.0, 0.0, 0.0]),
-                "-X": np.array([-1.0, 0.0, 0.0]),
-            }
             n_w = n_map[k]
             vdir = cam.cam_pos - (cw + CUBE_HALF * n_w)
             vdir /= np.linalg.norm(vdir)
@@ -467,8 +485,7 @@ def self_calibrate_camera(
             hv = L_ + vdir
             hv /= np.linalg.norm(hv)
             sp = max(0.0, float(np.dot(n_w, hv))) ** 24
-            pred = a_ + d_ * ndotl + sk_ * sp
-            err += (pred - y_obs) ** 2
+            err += (a_ + d_ * ndotl + sk_ * sp - y_obs) ** 2
         return err
 
     l_res = minimize(
@@ -487,19 +504,76 @@ def self_calibrate_camera(
         f"  Refined Blinn-Phong light: amb={a_ref:.1f}, diff={d_ref:.1f}, spec={sk_ref:.1f}, "
         f"L=[{L_ref[0]:+.3f}, {L_ref[1]:+.3f}, {L_ref[2]:+.3f}]"
     )
-    return cam, d_slot, float(a_ref), float(d_ref), float(sk_ref), L_ref
+    return cam, float(d_slot), float(a_ref), float(d_ref), float(sk_ref), L_ref
 
 
-def detect_cube_centroids(gray: np.ndarray, bg_med: float) -> list[tuple[float, float]]:
-    mask = (gray > bg_med + 42.0).astype(np.uint8) * 255
+def detect_cubes_with_labels(gray: np.ndarray, bg_med: float) -> tuple[list[tuple[float, float, int]], np.ndarray]:
+    """Detect the 6 bright ivory cubes using threshold safely below the darkest shadowed face (amb ~ 75.5)."""
+    mask = (gray > bg_med + 28.0).astype(np.uint8) * 255
     mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
     mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
-    num, _, stats, centroids = cv2.connectedComponentsWithStats(mask)
+    num, labels, stats, centroids = cv2.connectedComponentsWithStats(mask)
     pts = []
     for i in range(1, num):
         if stats[i, cv2.CC_STAT_AREA] >= 1200:
-            pts.append((float(centroids[i][0]), float(centroids[i][1])))
-    return pts
+            pts.append((float(centroids[i][0]), float(centroids[i][1]), i))
+    return pts, labels
+
+
+def derive_empirical_motion_profiles(
+    cam: SelfCalibratedCamera,
+    tracks_2d: np.ndarray,
+    round_windows: list[tuple[int, int]],
+    nf: int,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Derive non-parametric easing s_emp(u) and lift z_emp(u) purely from observed 2D trajectories.
+
+    - s_emp(u): median normalized horizontal progress (x(u) - x(0)) / (x(1) - x(0)) across all
+      slot-swapping cubes (replaces any hardcoded easing polynomial such as 3u^2 - 2u^3).
+    - z_emp(u): median back-projected vertical lift z(u) - 0.5 across all static-slot cubes
+      (replaces any hardcoded height profile such as h * sin(pi * u)).
+    """
+    u_grid = np.linspace(0.0, 1.0, 35)
+    s_curves = []
+    z_curves = []
+    zs_lut = np.linspace(CUBE_HALF, CUBE_HALF + 1.5, 301)
+
+    for fs, fe in round_windows:
+        dur = fe - fs
+        for c in range(6):
+            dx = tracks_2d[fe, c, 0] - tracks_2d[fs, c, 0]
+            if abs(dx) > 40.0:
+                x0, x1 = tracks_2d[fs, c, 0], tracks_2d[fe, c, 0]
+                s_curves.append([
+                    (tracks_2d[min(nf - 1, fs + int(round(u * dur))), c, 0] - x0) / (x1 - x0)
+                    for u in u_grid
+                ])
+            elif float(np.linalg.norm(tracks_2d[fe, c] - tracks_2d[fs, c])) < 3.0:
+                p0 = cam.ray_intersect_z(tracks_2d[fs, c, 0], tracks_2d[fs, c, 1], CUBE_HALF)
+                pts3 = np.column_stack([np.full_like(zs_lut, p0[0]), np.full_like(zs_lut, p0[1]), zs_lut])
+                vs_proj = cam.project(pts3)[:, 1]
+                z_curves.append([
+                    float(zs_lut[int(np.argmin(np.abs(vs_proj - tracks_2d[min(nf - 1, fs + int(round(u * dur))), c, 1])))]) - CUBE_HALF
+                    for u in u_grid
+                ])
+
+    assert len(s_curves) >= 16 and len(z_curves) >= 8, "Insufficient trajectories to derive empirical motion profiles."
+    s_emp_grid = np.clip(np.median(s_curves, axis=0), 0.0, 1.0)
+    s_emp_grid[0], s_emp_grid[-1] = 0.0, 1.0
+    # Enforce monotonicity on the empirical progress profile
+    s_emp_grid = np.maximum.accumulate(s_emp_grid)
+    z_emp_grid = np.clip(np.median(z_curves, axis=0), 0.0, None)
+    z_emp_grid[0], z_emp_grid[-1] = 0.0, 0.0
+
+    print(
+        f"  Derived non-parametric motion profiles purely from video "
+        f"({len(s_curves)} swap tracks, {len(z_curves)} static-slot lift tracks):\n"
+        f"    s_emp(u=[0.2, 0.5, 0.8]) = [{np.interp(0.2, u_grid, s_emp_grid):.3f}, "
+        f"{np.interp(0.5, u_grid, s_emp_grid):.3f}, {np.interp(0.8, u_grid, s_emp_grid):.3f}]\n"
+        f"    z_emp(u=[0.2, 0.5, 0.8]) = [{np.interp(0.2, u_grid, z_emp_grid):.3f}, "
+        f"{np.interp(0.5, u_grid, z_emp_grid):.3f}, {np.interp(0.8, u_grid, z_emp_grid):.3f}] cube-edges"
+    )
+    return u_grid, s_emp_grid, z_emp_grid
 
 
 def fibonacci_hemisphere(n: int) -> list[np.ndarray]:
@@ -507,43 +581,20 @@ def fibonacci_hemisphere(n: int) -> list[np.ndarray]:
     axes = []
     golden = math.pi * (3.0 - math.sqrt(5.0))
     for i in range(n):
-        z = (i + 0.5) / n  # in (0, 1)
+        z = (i + 0.5) / n
         r = math.sqrt(max(0.0, 1.0 - z * z))
         phi = golden * i
         axes.append(np.array([r * math.cos(phi), r * math.sin(phi), z], dtype=np.float64))
     return axes
 
 
-def estimate_lift_height(
-    cam: SelfCalibratedCamera,
-    tracks_2d: np.ndarray,
-    round_windows: list[tuple[int, int]],
-) -> float:
-    """Derive peak mid-round lift height h_lift (in cube-edge units) directly from static-slot cubes' vertical screen shift."""
-    lifts = []
-    for fs, fe in round_windows:
-        f_mid = (fs + fe) // 2
-        for c in range(6):
-            # Static-slot cube: start and end 2D positions are identical (< 3 px shift)
-            if float(np.linalg.norm(tracks_2d[fe, c] - tracks_2d[fs, c])) < 3.0:
-                p0 = cam.ray_intersect_z(tracks_2d[fs, c, 0], tracks_2d[fs, c, 1], CUBE_HALF)
-                v_mid = tracks_2d[f_mid, c, 1]
-                # Solve for z such that projecting (p0[0], p0[1], z) matches v_mid
-                best_z = CUBE_HALF
-                best_dv = 1e9
-                for z_try in np.linspace(CUBE_HALF, CUBE_HALF + 2.0, 201):
-                    v_proj = float(cam.project(np.array([[p0[0], p0[1], z_try]]))[0, 1])
-                    if abs(v_proj - v_mid) < best_dv:
-                        best_dv = abs(v_proj - v_mid)
-                        best_z = float(z_try)
-                lifts.append(best_z - CUBE_HALF)
-    h_lift = float(np.median(lifts)) if lifts else 0.5
-    print(f"  Self-calibrated peak lift height from static-slot cubes: h_lift={h_lift:.3f} cube-edges")
-    return h_lift
-
-
 def main() -> None:
     t0 = time.time()
+    print(
+        f"Environment: Python {platform.python_version()} | "
+        f"numpy {np.__version__} | scipy {scipy.__version__} | opencv {cv2.__version__}"
+    )
+
     cap = cv2.VideoCapture(str(VIDEO_PATH))
     fps = cap.get(cv2.CAP_PROP_FPS)
     frames = []
@@ -559,9 +610,12 @@ def main() -> None:
     bg_med = float(np.median(grays[0]))
     print(f"Loaded {VIDEO_PATH.name}: {w}x{h} @ {fps:.1f} fps, {nf} frames, bg_med={bg_med:.1f}")
 
+    frame_diffs = np.array([float(np.mean(np.abs(grays[i] - grays[i - 1]))) for i in range(1, nf)])
+    quiet_diff = float(np.percentile(frame_diffs, 15))
+
     # Stage 1: Automatically locate blank resting frame, segment resting faces, decode Frame 0 pips
     print("\n[Stage 1] Segmenting resting cubes & decoding Frame 0 pips (zero camera priors)...")
-    blank_idx = find_blank_rest_frame(frames, grays)
+    blank_idx = find_blank_rest_frame(frames, grays, quiet_diff)
     print(f"  Located blank resting calibration frame at f={blank_idx} (t={blank_idx/fps:.2f}s)")
     cube_infos = segment_resting_cubes_and_faces(grays[blank_idx], bg_med)
     R_tracks = decode_initial_orientations(frames[0], cube_infos)
@@ -576,22 +630,28 @@ def main() -> None:
         grays[blank_idx], bg_med, cube_infos, light_dir0, amb0, diff0, edge_gray
     )
 
-    # Stage 4: Track 2D centroids & detect active tumbling rounds automatically
-    print("\n[Stage 4] Tracking 6 cube centroids & detecting active tumbling rounds...")
-    pts0 = sorted(detect_cube_centroids(grays[0], bg_med), key=lambda p: p[0])
-    assert len(pts0) == 6
+    # Stage 4: Track 2D centroids + connected component IDs & derive empirical motion profiles
+    print("\n[Stage 4] Tracking 6 cubes & deriving empirical motion profiles directly from video...")
     tracks_2d = np.zeros((nf, 6, 2), dtype=np.float64)
-    tracks_2d[0] = np.array(pts0)
-    for f in range(1, nf):
-        pts = np.array(detect_cube_centroids(grays[f], bg_med))
-        pred = tracks_2d[f - 1] if f == 1 else (2.0 * tracks_2d[f - 1] - tracks_2d[f - 2])
-        cost = np.linalg.norm(pred[:, None, :] - pts[None, :, :], axis=2)
-        ri, ci = linear_sum_assignment(cost)
-        for r, c in zip(ri, ci):
-            tracks_2d[f, r] = pts[c]
+    frame_labels: list[np.ndarray] = []
+    frame_cids = np.zeros((nf, 6), dtype=np.int32)
+    for f in range(nf):
+        pts_full, labels = detect_cubes_with_labels(grays[f], bg_med)
+        assert len(pts_full) == 6, f"Frame {f}: expected 6 cubes, found {len(pts_full)}"
+        if f == 0:
+            pts_sorted = sorted(pts_full, key=lambda p: p[0])
+            tracks_2d[0] = np.array([(p[0], p[1]) for p in pts_sorted])
+            frame_cids[0] = [p[2] for p in pts_sorted]
+        else:
+            pts = np.array([(p[0], p[1]) for p in pts_full])
+            pred = tracks_2d[f - 1] if f == 1 else (2.0 * tracks_2d[f - 1] - tracks_2d[f - 2])
+            ri, ci = linear_sum_assignment(np.linalg.norm(pred[:, None, :] - pts[None, :, :], axis=2))
+            for r, c in zip(ri, ci):
+                tracks_2d[f, r] = pts[c]
+                frame_cids[f, r] = pts_full[c][2]
+        frame_labels.append(labels)
 
-    frame_diffs = np.array([float(np.mean(np.abs(grays[i] - grays[i - 1]))) for i in range(1, nf)])
-    active = frame_diffs > 0.6
+    active = frame_diffs > (quiet_diff + 0.6)
     round_windows = []
     i = blank_idx + 1
     while i < len(active):
@@ -605,93 +665,116 @@ def main() -> None:
         else:
             i += 1
     print(f"  Detected {len(round_windows)} active tumbling rounds from frame-difference energy.")
-    h_lift = estimate_lift_height(cam, tracks_2d, round_windows)
+    u_grid, s_emp_grid, z_emp_grid = derive_empirical_motion_profiles(cam, tracks_2d, round_windows, nf)
 
-    # Stage 5: Unconstrained continuous 3D SO(3) trajectory optimization (ZERO predefined rotation templates!)
+    # Stage 5: Unconstrained continuous 3D SO(3) trajectory optimization (ZERO templates, ZERO parametric curves!)
     print("\n[Stage 5] Optimizing continuous 3D rotation vectors omega in R^3 (world-axis-agnostic Fibonacci seeds + Nelder-Mead)...")
-    # Build world-axis-agnostic coarse continuous seeds in R^3:
-    # 20 Fibonacci hemisphere axes x signed angles (no alignment to world X/Y/Z!)
-    fib_axes = fibonacci_hemisphere(20)
-    coarse_omegas = []
-    for ax in fib_axes:
-        for ang in (-2.6, -1.65, -1.0, 1.0, 1.65, 2.6, math.pi):
-            coarse_omegas.append(ax * ang)
-    sample_us = [0.22, 0.36, 0.50, 0.64, 0.78]
-    snap_angles = []
+    fib_axes = fibonacci_hemisphere(40)
+    coarse_omegas = [ax * ang for ax in fib_axes for ang in (-math.pi, -math.pi * 0.52, math.pi * 0.52, math.pi)]
+    sample_us = [0.16, 0.28, 0.39, 0.50, 0.61, 0.72, 0.84]
+    snap_angles: list[float] = []
+    margins: list[float] = []
+    best_losses: list[float] = []
 
     for r_idx, (fs, fe) in enumerate(round_windows):
         dur_f = fe - fs
         for c in range(6):
-            # Precompute frame ROIs & observed foreground patches for this cube-round
             obs_samples = []
             for u in sample_us:
                 fi = min(nf - 1, fs + int(round(u * dur_f)))
-                se = 3.0 * u * u - 2.0 * u * u * u
-                wz = CUBE_HALF + h_lift * math.sin(math.pi * u)
+                se = float(np.interp(u, u_grid, s_emp_grid))
+                wz = CUBE_HALF + float(np.interp(u, u_grid, z_emp_grid))
                 px, py = tracks_2d[fi, c]
                 cw = cam.ray_intersect_z(px, py, wz)
-                x0 = max(0, int(px) - 68)
-                y0 = max(0, int(py) - 68)
-                x1 = min(w, int(px) + 68)
-                y1 = min(h, int(py) + 68)
+                x0, y0 = max(0, int(px) - 64), max(0, int(py) - 64)
+                x1, y1 = min(w, int(px) + 64), min(h, int(py) + 64)
+
+                # Isolate ONLY cube c's connected component (dilated 2 px to include its bevel border)
+                cid = int(frame_cids[fi, c])
+                cmask = (frame_labels[fi][y0:y1, x0:x1] == cid).astype(np.uint8) * 255
+                cmask_dil = cv2.dilate(cmask, np.ones((5, 5), np.uint8)) > 0
+                ys_c, xs_c = np.where(cmask > 0)
+                tcx = 0.5 * (float(xs_c.min()) + float(xs_c.max()))
+                tcy = 0.5 * (float(ys_c.min()) + float(ys_c.max()))
                 obs = grays[fi][y0:y1, x0:x1]
-                bg_obs = np.where(obs > bg_med + 26.0, obs, 0.0).astype(np.float32)
-                obs_samples.append((se, cw, (x0, y0, x1, y1), bg_obs))
+                bg_obs = np.where(cmask_dil, obs, 0.0).astype(np.float32)
+                bg_obs_blur = cv2.GaussianBlur(bg_obs, (5, 5), 1.0)
+                obs_samples.append((se, cw, (x0, y0, x1, y1), (tcx, tcy), bg_obs, bg_obs_blur))
 
             R_start = R_tracks[c]
 
-            def eval_omega(omega: np.ndarray) -> float:
-                norm_w = float(np.linalg.norm(omega))
-                if norm_w > 3.6:
-                    return 1e5 + norm_w * 100.0
+            def eval_omega_blur(omega: np.ndarray) -> float:
+                nw = float(np.linalg.norm(omega))
+                if nw > 3.55:
+                    return 1e5 + nw * 100.0
                 err = 0.0
-                for se, cw, box, bg_obs in obs_samples:
+                for se, cw, box, tc, _, bb in obs_samples:
                     R_hyp = rodrigues_vec(omega * se) @ R_start
                     rend, _ = render_unit_cube_patch(
-                        cam, light_dir, amb, diff, spec_k, edge_gray, cw, R_hyp, box
+                        cam, light_dir, amb, diff, spec_k, edge_gray, cw, R_hyp, box, align_center=tc
                     )
-                    err += float(np.mean(np.abs(rend.astype(np.float32) - bg_obs)))
+                    err += float(np.mean(np.abs(cv2.GaussianBlur(rend.astype(np.float32), (5, 5), 1.0) - bb)))
                 return err / len(obs_samples)
 
-            # Coarse continuous Fibonacci-sphere evaluation (zero discrete axis templates)
-            scored = [(eval_omega(w0), w0) for w0 in coarse_omegas]
-            scored.sort(key=lambda item: item[0])
+            def eval_omega_sharp(omega: np.ndarray) -> float:
+                nw = float(np.linalg.norm(omega))
+                if nw > 3.55:
+                    return 1e5 + nw * 100.0
+                err = 0.0
+                for se, cw, box, tc, bo, _ in obs_samples:
+                    R_hyp = rodrigues_vec(omega * se) @ R_start
+                    rend, _ = render_unit_cube_patch(
+                        cam, light_dir, amb, diff, spec_k, edge_gray, cw, R_hyp, box, align_center=tc
+                    )
+                    err += float(np.mean(np.abs(rend.astype(np.float32) - bo)))
+                return err / len(obs_samples)
 
-            # Continuous Nelder-Mead refinement in R^3 from top-3 distinct coarse basins
-            best_val = 1e18
-            best_omega = scored[0][1]
+            scored = sorted([(eval_omega_blur(w0), w0) for w0 in coarse_omegas], key=lambda item: item[0])
             seeds = []
-            for val, w0 in scored:
-                if all(float(np.linalg.norm(w0 - s0)) > 0.65 for s0 in seeds):
+            for _, w0 in scored:
+                if all(float(np.linalg.norm(w0 - s0)) > 0.55 for s0 in seeds):
                     seeds.append(w0)
-                if len(seeds) >= 3:
+                if len(seeds) >= 4:
                     break
+
+            refined = []
             for w_seed in seeds:
-                res = minimize(
-                    eval_omega,
+                res1 = minimize(
+                    eval_omega_blur,
                     w_seed,
                     method="Nelder-Mead",
-                    options={"maxiter": 160, "xatol": 0.006, "fatol": 0.02},
+                    options={"maxiter": 140, "xatol": 0.004, "fatol": 0.01},
                 )
-                if res.fun < best_val:
-                    best_val = float(res.fun)
-                    best_omega = res.x.copy()
+                res2 = minimize(
+                    eval_omega_sharp,
+                    res1.x,
+                    method="Nelder-Mead",
+                    options={"maxiter": 60, "xatol": 0.002, "fatol": 0.01},
+                )
+                Q_cand, geo = snap_to_octahedral(rodrigues_vec(res2.x) @ R_start)
+                refined.append((float(res2.fun), res2.x.copy(), Q_cand, geo))
 
-            # Snap end-of-round pose to nearest axis-aligned cube state in O subset SO(3)
-            R_end_cont = rodrigues_vec(best_omega) @ R_start
-            R_snapped, geo_deg = snap_to_octahedral(R_end_cont)
+            refined.sort(key=lambda item: item[0])
+            best_loss, _, R_snapped, geo_deg = refined[0]
+            other_losses = [item[0] for item in refined[1:] if float(np.trace(item[2].T @ R_snapped)) < 2.5]
+            margin = (min(other_losses) / max(best_loss, 1e-6)) if other_losses else 99.0
             snap_angles.append(geo_deg)
+            margins.append(margin)
+            best_losses.append(best_loss)
             R_tracks[c] = R_snapped
 
         print(
             f"  Round {r_idx+1:2d}/{len(round_windows)} solved | "
-            f"round max geodesic snap residual = {max(snap_angles[-6:]):.2f} deg"
+            f"max snap residual = {max(snap_angles[-6:]):5.2f} deg | "
+            f"min 2nd-best margin = {min(margins[-6:]):.2f}x"
         )
 
     print(
-        f"\nContinuous SO(3) convergence across all {len(snap_angles)} cube-rounds: "
-        f"median snap residual = {float(np.median(snap_angles)):.2f} deg, "
-        f"max snap residual = {max(snap_angles):.2f} deg"
+        f"\nContinuous SO(3) convergence across all {len(snap_angles)} cube-rounds:\n"
+        f"  sharp L1 loss:          median={float(np.median(best_losses)):.2f}, max={max(best_losses):.2f}\n"
+        f"  geodesic snap residual: median={float(np.median(snap_angles)):.2f} deg, "
+        f"p95={float(np.percentile(snap_angles, 95)):.2f} deg, max={max(snap_angles):.2f} deg (<< 45 deg)\n"
+        f"  2nd-best O-state ratio: min={min(margins):.2f}x, median={float(np.median(margins)):.2f}x"
     )
 
     # Stage 6: Read final slot ordering (left-to-right at last frame) and (top, front) faces

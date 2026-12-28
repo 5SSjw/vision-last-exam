@@ -1,0 +1,16 @@
+# Reproducible environment for authoring/verify_solvability.py
+# Recommended (matches Harbor task container):
+#   docker build -t vle-polyhedra-verify tasks/game-polyhedra-tumble-001/environment
+#   docker run --rm -v "$(pwd)/tasks/game-polyhedra-tumble-001:/task:ro" \
+#     vle-polyhedra-verify python3 /task/authoring/verify_solvability.py
+#
+# Or install directly in Python >= 3.11:
+#   pip install -r tasks/game-polyhedra-tumble-001/authoring/requirements-verify.txt
+#   python3 tasks/game-polyhedra-tumble-001/authoring/verify_solvability.py
+#
+# Verified locally on Python 3.12 with:
+#   numpy==2.5.5, scipy==1.18.1, opencv-python-headless==5.1.0, pillow==13.0.0
+numpy>=1.26,<3
+scipy>=1.11,<2
+opencv-python-headless>=4.8
+pillow>=10.0
