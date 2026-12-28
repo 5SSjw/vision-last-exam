@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Generate game-polyhedra-tumble-001: 6 blank 3D cubes undergoing non-Abelian SO(3) tumbling + slot swaps."""
+"""Generate game-polyhedra-tumble-001: 6 blank 3D cubes undergoing continuous, pause-free non-Abelian SO(3) tumbling."""
 from __future__ import annotations
 
 import json
 import math
 import subprocess
-import tempfile
 from pathlib import Path
 
 import cv2
@@ -18,9 +17,11 @@ GT_PATH = TASK_DIR / "tests" / "gt.json"
 SOLVE_PATH = TASK_DIR / "solution" / "solve.sh"
 
 W, H = 960, 540
-FPS = 60
-DURATION = 14.0
+FPS = 24
+DURATION = 18.0
 N_FRAMES = int(FPS * DURATION)
+SHUTTER_SUBFRAMES = 5
+SHUTTER_FRAC = 0.55  # Realistic 198-degree cinema shutter exposure blur
 
 # Camera parameters (standard right-handed world: +X right/east, +Y away/north, -Y front/south toward viewer, +Z up)
 CAM_POS = np.array([0.0, -9.8, 15.2], dtype=np.float64)
@@ -28,7 +29,6 @@ CAM_TARGET = np.array([0.0, 0.0, 0.5], dtype=np.float64)
 FOCAL_PX = 1280.0
 CX, CY = W / 2.0, H / 2.0
 
-# Build right-handed OpenCV camera basis (R_cam: world -> camera, +x right, +y down, +z forward)
 _fwd = CAM_TARGET - CAM_POS
 _fwd /= np.linalg.norm(_fwd)
 _right = np.array([1.0, 0.0, 0.0], dtype=np.float64)
@@ -36,13 +36,11 @@ _down = np.cross(_fwd, _right)
 _down /= np.linalg.norm(_down)
 _right = np.cross(_down, _fwd)
 _right /= np.linalg.norm(_right)
-R_CAM = np.vstack([_right, _down, _fwd])  # 3x3, det = +1, world +Z projects UP (-v), world -Y projects DOWN (+v)
+R_CAM = np.vstack([_right, _down, _fwd])
 
 SLOT_WX = np.array([-5.0, -3.0, -1.0, 1.0, 3.0, 5.0], dtype=np.float64)
 CUBE_HALF = 0.52
 
-# Standard right-handed Western die face normals in local frame when R = I
-# (1, 2, 3) are counterclockwise around their shared corner: n_2 x n_3 = (-Y) x (+X) = +Z = n_1
 FACE_NORMALS = {
     1: np.array([0.0, 0.0, 1.0]),   # +z top
     6: np.array([0.0, 0.0, -1.0]),  # -z bottom
@@ -52,7 +50,6 @@ FACE_NORMALS = {
     4: np.array([-1.0, 0.0, 0.0]),  # -x left (west)
 }
 
-# Local 2D (u, v) tangent basis for each face
 FACE_DEFS = [
     (1, np.array([0, 0, 1.0]),  np.array([1, 0, 0.0]),  np.array([0, -1, 0.0])),
     (6, np.array([0, 0, -1.0]), np.array([1, 0, 0.0]),  np.array([0, 1, 0.0])),
@@ -71,42 +68,63 @@ PIP_LAYOUTS = {
     6: [(-0.48, -0.50), (0.48, -0.50), (-0.48, 0.0), (0.48, 0.0), (-0.48, 0.50), (0.48, 0.50)],
 }
 
-# Upper-front-left directional light: illuminates +Z (top), -Y (front), and -X (left); shadows +X (right)
-LIGHT_DIR = np.array([-0.42, -0.35, 0.84], dtype=np.float64)
+# Upper-front-left directional light: distinct shading on +Z (top), -X (left), -Y (front), +X (right shadowed)
+LIGHT_DIR = np.array([-0.54, -0.24, 0.81], dtype=np.float64)
 LIGHT_DIR /= np.linalg.norm(LIGHT_DIR)
+
+
+def smoothstep(x: float) -> float:
+    x = float(np.clip(x, 0.0, 1.0))
+    return 3.0 * x * x - 2.0 * x * x * x
 
 
 def rodrigues(axis: np.ndarray, angle_rad: float) -> np.ndarray:
     a = np.asarray(axis, dtype=np.float64)
-    a = a / np.linalg.norm(a)
+    nrm = float(np.linalg.norm(a))
+    if nrm < 1e-10 or abs(angle_rad) < 1e-10:
+        return np.eye(3, dtype=np.float64)
+    a = a / nrm
     K = np.array([[0, -a[2], a[1]], [a[2], 0, -a[0]], [-a[1], a[0], 0]], dtype=np.float64)
     return np.eye(3) + math.sin(angle_rad) * K + (1.0 - math.cos(angle_rad)) * (K @ K)
 
 
+def rot_log(R: np.ndarray) -> tuple[np.ndarray, float]:
+    """Axis-angle logarithm of R in SO(3)."""
+    tr = float(np.clip((np.trace(R) - 1.0) / 2.0, -1.0, 1.0))
+    ang = math.acos(tr)
+    if ang < 1e-7:
+        return np.array([1.0, 0.0, 0.0]), 0.0
+    if abs(ang - math.pi) < 1e-4:
+        # Extract eigenvector for eigenvalue +1
+        vals, vecs = np.linalg.eigh(R + R.T)
+        ax = vecs[:, int(np.argmax(vals))]
+        return ax / np.linalg.norm(ax), ang
+    ax = np.array([R[2, 1] - R[1, 2], R[0, 2] - R[2, 0], R[1, 0] - R[0, 1]], dtype=np.float64) / (2.0 * math.sin(ang))
+    return ax / np.linalg.norm(ax), ang
+
+
 def all_octahedral_rotations() -> list[np.ndarray]:
-    """Generate all 24 proper cube rotations in O subset SO(3)."""
     rots = []
-    axes = [np.array([1, 0, 0.0]), np.array([-1, 0, 0.0]), np.array([0, 1, 0.0]),
-            np.array([0, -1, 0.0]), np.array([0, 0, 1.0]), np.array([0, 0, -1.0])]
+    axes = [
+        np.array([1, 0, 0.0]), np.array([-1, 0, 0.0]),
+        np.array([0, 1, 0.0]), np.array([0, -1, 0.0]),
+        np.array([0, 0, 1.0]), np.array([0, 0, -1.0]),
+    ]
     for x in axes:
         for y in axes:
             if abs(np.dot(x, y)) < 0.5:
-                z = np.cross(x, y)
-                R = np.column_stack([x, y, z])
-                rots.append(R)
+                rots.append(np.column_stack([x, y, np.cross(x, y)]))
     assert len(rots) == 24
     return rots
 
 
 def read_top_front(R: np.ndarray) -> tuple[int, int]:
-    """Given world-from-local rotation R, return (top_face (+Z), front_face (-Y))."""
     top_f = max(FACE_NORMALS, key=lambda f: float(np.dot(R @ FACE_NORMALS[f], [0, 0, 1])))
     front_f = max(FACE_NORMALS, key=lambda f: float(np.dot(R @ FACE_NORMALS[f], [0, -1, 0])))
     return top_f, front_f
 
 
 def project_pts(pts_w: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Project Nx3 world points to Nx2 image pixels and depth z_cam."""
     pc = (pts_w - CAM_POS) @ R_CAM.T
     z = np.maximum(pc[:, 2], 0.1)
     u = CX + FOCAL_PX * (pc[:, 0] / z)
@@ -115,18 +133,15 @@ def project_pts(pts_w: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
 
 def make_background(rng: np.random.Generator) -> np.ndarray:
-    """Create dark slate-navy felt table with subtle perspective slot rings."""
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     rv = np.hypot((xx - W / 2) / (W * 0.7), (yy - H / 2) / (H * 0.7))
     vig = np.clip(1.0 - 0.35 * rv**2, 0.55, 1.0)
     grain = rng.normal(0.0, 2.2, size=(H, W, 1)).astype(np.float32)
     bg = np.zeros((H, W, 3), dtype=np.float32)
-    # BGR dark slate navy felt
     bg[..., 0] = 64.0 * vig
     bg[..., 1] = 44.0 * vig
     bg[..., 2] = 32.0 * vig
     img = np.clip(bg + grain, 0, 255).astype(np.uint8)
-    # Project subtle table grid markers for the 6 resting slots
     for sx in SLOT_WX:
         ang = np.linspace(0, 2 * np.pi, 32, endpoint=False)
         ring_w = np.column_stack([sx + 0.72 * np.cos(ang), 0.72 * np.sin(ang), np.zeros_like(ang)])
@@ -141,14 +156,11 @@ def render_cube(
     R: np.ndarray,
     pip_alpha: float = 0.0,
 ) -> None:
-    """Render a shaded 3D ivory cube with soft table shadow, beveled edges, and optional gold laser pips."""
-    # 1. Soft projected shadow on table z = 0
     corners_local = np.array(
         [[sx, sy, sz] for sx in (-CUBE_HALF, CUBE_HALF) for sy in (-CUBE_HALF, CUBE_HALF) for sz in (-CUBE_HALF, CUBE_HALF)],
         dtype=np.float64,
     )
     corners_w = corners_local @ R.T + center_w
-    # Project along -LIGHT_DIR onto z=0
     t_sh = corners_w[:, 2] / LIGHT_DIR[2]
     sh_w = corners_w - t_sh[:, None] * LIGHT_DIR[None, :]
     sh_w[:, 2] = 0.0
@@ -159,7 +171,6 @@ def render_cube(
     sh_str = float(np.clip(0.45 - 0.14 * max(0.0, center_w[2] - CUBE_HALF), 0.18, 0.45))
     cv2.addWeighted(sh_overlay, sh_str, frame, 1.0 - sh_str, 0.0, frame)
 
-    # 2. Painter's algorithm for the 6 faces (backface cull by view vector)
     faces_to_draw = []
     for fnum, n_loc, u_loc, v_loc in FACE_DEFS:
         n_w = R @ n_loc
@@ -177,14 +188,12 @@ def render_cube(
         ])
         quad_2d, zc = project_pts(quad_w)
         depth = float(np.mean(zc))
-        # Lambertian + ambient + subtle specular ivory shading
         ndotl = max(0.0, float(np.dot(n_w, LIGHT_DIR)))
         vdir = view_vec / np.linalg.norm(view_vec)
         hvec = LIGHT_DIR + vdir
         hvec /= np.linalg.norm(hvec)
         spec = max(0.0, float(np.dot(n_w, hvec))) ** 24
         lum = 0.34 + 0.62 * ndotl + 0.16 * spec
-        # Warm ivory BGR
         col = (
             int(np.clip(208.0 * lum, 0, 255)),
             int(np.clip(226.0 * lum, 0, 255)),
@@ -196,10 +205,8 @@ def render_cube(
     for _, fnum, fc_w, u_w, v_w, quad_2d, col in faces_to_draw:
         pts_i = np.round(quad_2d).astype(np.int32)
         cv2.fillConvexPoly(frame, pts_i, col, cv2.LINE_AA)
-        # Crisp beveled dark edge outline
-        cv2.polylines(frame, [pts_i], True, (52, 54, 58), 2, cv2.LINE_AA)
+        # Realistic smooth ivory faces (no artificial dark outline; only natural face-to-face shading contrast)
 
-        # Optional initial calibration gold laser pips (only during t = 0..1.35 s)
         if pip_alpha > 0.01:
             pip_layer = frame.copy()
             for pu, pv in PIP_LAYOUTS[fnum]:
@@ -214,53 +221,43 @@ def render_cube(
             cv2.addWeighted(pip_layer, pip_alpha, frame, 1.0 - pip_alpha, 0.0, frame)
 
 
+def random_unit_vec(rng: np.random.Generator) -> np.ndarray:
+    v = rng.normal(size=3)
+    return v / max(float(np.linalg.norm(v)), 1e-9)
+
+
 def main() -> None:
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
-    rng = np.random.default_rng(20261227)
+    rng = np.random.default_rng(20261229)
     O_rots = all_octahedral_rotations()
 
-    # Random initial 3D orientations for the 6 cubes (all distinct initial (top, front))
     init_idx = rng.choice(len(O_rots), size=6, replace=False)
     init_R = [O_rots[i].copy() for i in init_idx]
 
-    # Schedule 16 rounds from t = 1.50 s to 13.02 s (0.72 s per round: 0.56 s motion + 0.16 s settle)
-    # World rotation axes: X (pitch), Y (roll), Z (yaw)
-    axis_pool = [
-        ("X", np.array([1.0, 0.0, 0.0])),
-        ("Y", np.array([0.0, 1.0, 0.0])),
-        ("Z", np.array([0.0, 0.0, 1.0])),
-    ]
-    angle_pool = [math.pi / 2.0, -math.pi / 2.0, math.pi]
+    # Continuous, PAUSE-FREE non-Abelian 3D tumbling from t = 1.65 s to t = 17.15 s (15.50 s non-stop!)
+    # 24 variable-duration swap segments with ZERO resting pauses between segments and
+    # arbitrary tilted intermediate 3D poses (cubes NEVER settle flat until t = 17.15 s!).
+    n_segs = 24
+    t_motion_start = 1.65
+    t_motion_end = 17.15
+    raw_durs = rng.uniform(0.50, 0.78, size=n_segs)
+    seg_durs = raw_durs * ((t_motion_end - t_motion_start) / float(np.sum(raw_durs)))
+    seg_starts = np.concatenate([[t_motion_start], t_motion_start + np.cumsum(seg_durs[:-1])])
+    seg_ends = t_motion_start + np.cumsum(seg_durs)
 
-    cur_R = [R.copy() for R in init_R]
+    # 1. Build collision-free continuous 3D slot-swapping schedule across the 18 segments
     slot_to_cube = list(range(6))
-    rounds = []
-    t_cursor = 1.50
-    round_dur = 0.72
-    move_dur = 0.56
-
-    for r in range(16):
-        t_start = t_cursor
-        t_move_end = t_start + move_dur
-        t_end = t_start + round_dur
-        t_cursor = t_end
-
-        # Pick 2 disjoint pairs to swap slots (collision-free curved arcs in Y)
-        # Keep adjacent or near-adjacent pairs so curved arcs stay cleanly inside frame with generous clearance
-        slots = [int(x) for x in rng.permutation(6)]
-        pairs = [(slots[0], slots[1]), (slots[2], slots[3])]
-        # Check Y-arc clearance
-        arc_choices = [(1.45, -1.45), (-1.45, 1.45), (1.75, -1.15), (-1.75, 1.15)]
+    pos_segs = []
+    for r in range(n_segs):
         chosen_moves = None
-        for _ in range(200):
+        for _ in range(300):
             slots = [int(x) for x in rng.permutation(6)]
             p1 = (slots[0], slots[1])
             p2 = (slots[2], slots[3])
             statics = [slots[4], slots[5]]
-            a1 = float(rng.choice([-1.55, 1.55]))
+            a1 = float(rng.choice([-1.58, 1.58]))
             a2 = float(-a1)
-            # Sample trajectories
-            ts = np.linspace(0, 1, 25)
+            ts = np.linspace(0, 1, 29)
             se = 3 * ts**2 - 2 * ts**3
             su = np.sin(np.pi * ts)
             cand_moves = [
@@ -271,10 +268,15 @@ def main() -> None:
             ]
             xs = [(1 - se) * SLOT_WX[a] + se * SLOT_WX[b] for _, a, b, _ in cand_moves] + [np.full_like(ts, SLOT_WX[s]) for s in statics]
             ys = [arc * su for _, _, _, arc in cand_moves] + [np.zeros_like(ts) for _ in statics]
+            zs_chk = np.full_like(ts, CUBE_HALF + 0.55)
+            p2ds = [project_pts(np.column_stack([xs[k], ys[k], zs_chk]))[0] for k in range(6)]
             ok_clear = True
             for i in range(6):
                 for j in range(i + 1, 6):
-                    if float(np.min(np.hypot(xs[i] - xs[j], ys[i] - ys[j]))) < 1.68:
+                    if float(np.min(np.hypot(xs[i] - xs[j], ys[i] - ys[j]))) < 1.80:
+                        ok_clear = False
+                        break
+                    if float(np.min(np.linalg.norm(p2ds[i] - p2ds[j], axis=1))) < 128.0:
                         ok_clear = False
                         break
                 if not ok_clear:
@@ -284,44 +286,106 @@ def main() -> None:
                 break
         assert chosen_moves is not None
         open_moves, p1, p2 = chosen_moves
-
-        # Pick a non-trivial 3D world-axis rotation for EVERY cube (avoid repeating same axis consecutively)
-        rot_specs = []
-        for c in range(6):
-            ax_name, ax_vec = axis_pool[int(rng.integers(0, 3))]
-            ang = float(angle_pool[int(rng.integers(0, 3))])
-            rot_specs.append((ax_name, ax_vec, ang))
-
-        # Snapshot start state
         cube_slot_start = [0] * 6
         for s, c in enumerate(slot_to_cube):
             cube_slot_start[c] = s
-        R_start = [R.copy() for R in cur_R]
-
-        # Advance state
         slot_to_cube[p1[0]], slot_to_cube[p1[1]] = slot_to_cube[p1[1]], slot_to_cube[p1[0]]
         slot_to_cube[p2[0]], slot_to_cube[p2[1]] = slot_to_cube[p2[1]], slot_to_cube[p2[0]]
-        for c in range(6):
-            _, ax_vec, ang = rot_specs[c]
-            dR = rodrigues(ax_vec, ang)
-            # Snap to nearest exact integer entry to prevent float drift across 16 rounds
-            cur_R[c] = np.round(dR @ cur_R[c]).astype(np.float64)
-
-        rounds.append({
-            "t_start": t_start,
-            "t_move_end": t_move_end,
-            "t_end": t_end,
+        pos_segs.append({
+            "t0": float(seg_starts[r]),
+            "t1": float(seg_ends[r]),
             "cube_slot_start": cube_slot_start,
-            "R_start": R_start,
             "open_moves": open_moves,
-            "rot_specs": rot_specs,
         })
 
     final_cube_slot = [0] * 6
     for s, c in enumerate(slot_to_cube):
         final_cube_slot[c] = s
 
-    # Render 840 frames at 60 fps (strictly silent video, zero audio streams, stripped metadata)
+    # 2. Build INDEPENDENT, ASYNCHRONOUS, CONTINUOUS SO(3) rotation trajectories for each of the 6 cubes!
+    # Each cube has its own random asynchronous knot times (zero synchronized pauses!),
+    # arbitrary tilted intermediate poses in SO(3) (NOT axis-aligned octahedral states!),
+    # and continuous angular velocity through knots, landing smoothly on an exact O-element only at t_motion_end.
+    cube_rot_trajs = []
+    final_R = []
+    for c in range(6):
+        # 28..33 independent random rotational knots per cube (asynchronous across cubes!)
+        n_k = int(rng.integers(28, 34))
+        dt_raw = rng.uniform(0.38, 0.62, size=n_k)
+        dt_k = dt_raw * ((t_motion_end - t_motion_start) / float(np.sum(dt_raw)))
+        t_knots = np.concatenate([[t_motion_start], t_motion_start + np.cumsum(dt_k)])
+        t_knots[-1] = t_motion_end
+
+        # Build continuous sequence of arbitrary 3D rotations (every intermediate pose is a generic non-octahedral SO(3) pose!)
+        R_knots = [init_R[c].copy()]
+        seg_axes = []
+        seg_angs = []
+        for k in range(n_k - 1):
+            ax = random_unit_vec(rng)
+            # 125..178 deg continuous rotation per ~0.5s knot (~240-360 deg/s = ~15-27 deg/frame peak!)
+            ang = float(rng.uniform(math.radians(125.0), math.radians(178.0)))
+            R_next = rodrigues(ax, ang) @ R_knots[-1]
+            R_knots.append(R_next)
+            seg_axes.append(ax)
+            seg_angs.append(ang)
+
+        # Final segment lands smoothly on a random target octahedral orientation in O (at least 60 deg away from R_knots[-1])
+        cands_O = []
+        for Q in O_rots:
+            dR = Q @ R_knots[-1].T
+            ax, ang = rot_log(dR)
+            if math.radians(65.0) <= ang <= math.radians(165.0):
+                cands_O.append((Q, ax, ang))
+        Q_end, ax_end, ang_end = cands_O[int(rng.integers(0, len(cands_O)))]
+        R_knots.append(Q_end.copy())
+        seg_axes.append(ax_end)
+        seg_angs.append(ang_end)
+        final_R.append(Q_end.copy())
+
+        # Independent continuous mid-air lift harmonics (cubes stay airborne continuously from t_motion_start..t_motion_end!)
+        z_freq = float(rng.uniform(1.6, 2.7))
+        z_phase = float(rng.uniform(0.0, 2.0 * math.pi))
+        z_amp = float(rng.uniform(0.14, 0.24))
+        z_base = float(rng.uniform(0.46, 0.62))
+
+        cube_rot_trajs.append({
+            "t_knots": t_knots,
+            "R_knots": R_knots,
+            "axes": seg_axes,
+            "angs": seg_angs,
+            "z_freq": z_freq,
+            "z_phase": z_phase,
+            "z_amp": z_amp,
+            "z_base": z_base,
+        })
+
+    def eval_cube_rot(c: int, t: float) -> np.ndarray:
+        tr = cube_rot_trajs[c]
+        if t <= t_motion_start:
+            return tr["R_knots"][0]
+        if t >= t_motion_end:
+            return tr["R_knots"][-1]
+        tk = tr["t_knots"]
+        idx = int(np.searchsorted(tk, t, side="right")) - 1
+        idx = max(0, min(len(tr["axes"]) - 1, idx))
+        u = float(np.clip((t - tk[idx]) / max(1e-9, tk[idx + 1] - tk[idx]), 0.0, 1.0))
+        # Blend smoothstep with linear (0.55 linear + 0.45 smoothstep) so cube NEVER pauses at intermediate knots!
+        if idx == 0:
+            s = smoothstep(u)
+        elif idx == len(tr["axes"]) - 1:
+            s = smoothstep(u)
+        else:
+            s = 0.65 * u + 0.35 * smoothstep(u)
+        return rodrigues(tr["axes"][idx], tr["angs"][idx] * s) @ tr["R_knots"][idx]
+
+    def eval_cube_z(c: int, t: float) -> float:
+        if t <= t_motion_start or t >= t_motion_end:
+            return CUBE_HALF
+        tr = cube_rot_trajs[c]
+        # Smooth takeoff in first 0.40s and smooth touchdown in last 0.40s; continuously airborne in between!
+        env = smoothstep((t - t_motion_start) / 0.40) * smoothstep((t_motion_end - t) / 0.40)
+        return CUBE_HALF + env * (tr["z_base"] + tr["z_amp"] * math.sin(tr["z_freq"] * (t - t_motion_start) + tr["z_phase"]))
+
     bg = make_background(rng)
     ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
     out_mp4 = ASSETS_DIR / "input.mp4"
@@ -340,10 +404,8 @@ def main() -> None:
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     assert proc.stdin is not None
 
-    for f in range(N_FRAMES):
-        t = f / FPS
+    def render_at_time(t: float) -> np.ndarray:
         frame = bg.copy()
-        # Laser calibration pips visible [0.0..1.15], fade out [1.15..1.35], 0 thereafter
         if t <= 1.15:
             pip_alpha = 1.0
         elif t < 1.35:
@@ -352,41 +414,50 @@ def main() -> None:
             pip_alpha = 0.0
 
         cube_poses = []
-        active_r = None
-        for rs in rounds:
-            if rs["t_start"] <= t < rs["t_end"]:
-                active_r = rs
-                break
-
-        if active_r is not None:
-            u = float(np.clip((t - active_r["t_start"]) / (active_r["t_move_end"] - active_r["t_start"]), 0.0, 1.0))
-            se = 3.0 * u**2 - 2.0 * u**3
-            su = math.sin(math.pi * u)
-            move_by_cube = {c: (a, dst, arc) for c, a, dst, arc in active_r["open_moves"]}
+        if t < t_motion_start:
+            for c in range(6):
+                cube_poses.append((np.array([SLOT_WX[c], 0.0, CUBE_HALF]), init_R[c]))
+        elif t >= t_motion_end:
+            for c in range(6):
+                cube_poses.append((np.array([SLOT_WX[final_cube_slot[c]], 0.0, CUBE_HALF]), final_R[c]))
+        else:
+            # Find active slot-swap segment
+            seg = pos_segs[-1]
+            for ps in pos_segs:
+                if ps["t0"] <= t < ps["t1"]:
+                    seg = ps
+                    break
+            u = float(np.clip((t - seg["t0"]) / max(1e-9, seg["t1"] - seg["t0"]), 0.0, 1.0))
+            se_pos = smoothstep(u)
+            su_pos = math.sin(math.pi * u)
+            move_by_cube = {c: (a, dst, arc) for c, a, dst, arc in seg["open_moves"]}
             for c in range(6):
                 if c in move_by_cube:
                     a, dst, arc = move_by_cube[c]
-                    wx = (1.0 - se) * SLOT_WX[a] + se * SLOT_WX[dst]
-                    wy = arc * su
+                    wx = (1.0 - se_pos) * SLOT_WX[a] + se_pos * SLOT_WX[dst]
+                    wy = arc * su_pos
                 else:
-                    wx = SLOT_WX[active_r["cube_slot_start"][c]]
+                    wx = SLOT_WX[seg["cube_slot_start"][c]]
                     wy = 0.0
-                wz = CUBE_HALF + 0.55 * su
-                _, ax_vec, ang = active_r["rot_specs"][c]
-                R_now = rodrigues(ax_vec, ang * se) @ active_r["R_start"][c]
+                wz = eval_cube_z(c, t)
+                R_now = eval_cube_rot(c, t)
                 cube_poses.append((np.array([wx, wy, wz]), R_now))
-        elif t < rounds[0]["t_start"]:
-            for c in range(6):
-                cube_poses.append((np.array([SLOT_WX[c], 0.0, CUBE_HALF]), init_R[c]))
-        else:
-            for c in range(6):
-                cube_poses.append((np.array([SLOT_WX[final_cube_slot[c]], 0.0, CUBE_HALF]), cur_R[c]))
 
-        # Painter's order across cubes (farthest from camera first)
         cube_poses.sort(key=lambda item: -float(np.linalg.norm(item[0] - CAM_POS)))
         for cw, Rw in cube_poses:
             render_cube(frame, cw, Rw, pip_alpha=pip_alpha)
+        return frame
 
+    sub_offs = np.linspace(-0.5 * SHUTTER_FRAC / FPS, 0.5 * SHUTTER_FRAC / FPS, SHUTTER_SUBFRAMES)
+    for f in range(N_FRAMES):
+        t_center = f / FPS
+        if t_center < t_motion_start - 0.05 or t_center > t_motion_end + 0.05:
+            frame = render_at_time(t_center)
+        else:
+            acc = np.zeros((H, W, 3), dtype=np.float32)
+            for dt in sub_offs:
+                acc += render_at_time(max(0.0, t_center + float(dt))).astype(np.float32)
+            frame = np.clip(np.round(acc / SHUTTER_SUBFRAMES), 0, 255).astype(np.uint8)
         proc.stdin.write(frame.tobytes())
 
     proc.stdin.close()
@@ -395,21 +466,22 @@ def main() -> None:
     if rc != 0:
         raise RuntimeError(f"ffmpeg failed ({rc}): {stderr}")
 
-    # Build GT: final_slots slot_1..slot_6 -> {"top": int, "front": int}
     final_slots = {}
     init_slots = {}
     for s in range(6):
         t0, f0 = read_top_front(init_R[s])
         init_slots[f"slot_{s+1}"] = {"top": t0, "front": f0}
         c_end = slot_to_cube[s]
-        tf, ff = read_top_front(cur_R[c_end])
+        tf, ff = read_top_front(final_R[c_end])
         final_slots[f"slot_{s+1}"] = {"top": tf, "front": ff}
 
     gt_payload = {
         "task": "vle/game-polyhedra-tumble-001",
         "initial_slots": init_slots,
         "final_slots": final_slots,
-        "num_rounds": len(rounds),
+        "continuous_pause_free_motion": True,
+        "num_swap_segments": n_segs,
+        "rotational_knots_per_cube": [len(tr["axes"]) for tr in cube_rot_trajs],
     }
     GT_PATH.write_text(json.dumps(gt_payload, indent=2) + "\n", encoding="utf-8")
 
@@ -426,6 +498,7 @@ def main() -> None:
     SOLVE_PATH.write_text(solve_sh, encoding="utf-8", newline="\n")
     SOLVE_PATH.chmod(0o755)
     print(f"Generated {out_mp4} ({out_mp4.stat().st_size/1e6:.2f} MB)")
+    print("Continuous pause-free knots per cube:", [len(tr["axes"]) for tr in cube_rot_trajs])
     print("Initial:", init_slots)
     print("Final:  ", final_slots)
 

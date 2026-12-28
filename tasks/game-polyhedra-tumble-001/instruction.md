@@ -1,4 +1,4 @@
-The silent video `/workspace/input.mp4` (`960x540`, `60 fps`, `14.0 s`, no audio) shows **6 standard right-handed Western six-sided dice** resting on a horizontal table across 6 slots (`slot_1` on the far left through `slot_6` on the far right).
+The silent video `/workspace/input.mp4` (`960x540`, `24 fps`, `18.0 s`, no audio) shows **6 standard right-handed Western six-sided dice** resting on a horizontal table across 6 slots (`slot_1` on the far left through `slot_6` on the far right).
 
 ### Die Geometry & Coordinate Convention
 
@@ -11,8 +11,8 @@ The stationary overhead oblique camera views the horizontal table from the front
 ### Sequence Structure
 
 1. **Initial Calibration (`0.0 s - 1.2 s`):** Gold laser-projected pips briefly illuminate the visible faces of all 6 resting dice, uniquely determining each die's initial 3D orientation. By `t = 1.35 s`, the projection turns off, leaving **6 completely blank, visually identical ivory cubes**.
-2. **Simultaneous 3D Non-Abelian Tumbling & Swapping (`1.5 s - 13.0 s`):** Across 16 rapid rounds, all 6 unmarked cubes continuously lift and rotate in 3D while pairs of cubes simultaneously swap table slots along collision-free curved paths. At the end of each round, every cube settles briefly flat and axis-aligned on one of the 6 resting slots before the next round begins.
-3. **Final Rest (`13.1 s - 14.0 s`):** All 6 unmarked cubes rest flat and axis-aligned in `slot_1` (leftmost) through `slot_6` (rightmost).
+2. **Continuous Pause-Free Non-Abelian 3D Tumbling & Swapping (`1.65 s - 17.15 s`):** For 15.5 uninterrupted seconds, all 6 smooth unmarked cubes lift into mid-air and tumble continuously through asynchronous, arbitrary-axis 3D rotations (passing through generic tilted non-axis-aligned orientations with zero intermediate resting pauses) while pairs of cubes simultaneously swap table slots along collision-free curved paths. Only at `t = 17.15 s` do the 6 cubes touch down flat and axis-aligned on the 6 resting slots.
+3. **Final Rest (`17.2 s - 18.0 s`):** All 6 unmarked cubes rest flat and axis-aligned in `slot_1` (leftmost) through `slot_6` (rightmost).
 
 ### Required Output
 

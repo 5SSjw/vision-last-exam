@@ -7,7 +7,7 @@ artifacts = [
 [task]
 name = "vle/game-polyhedra-tumble-001"
 version = "0.1.0"
-description = "3D non-Abelian SO(3) rigid-body orientation and identity tracking of 6 unmarked ivory dice across 16 simultaneous tumbling and slot-swapping rounds"
+description = "Continuous, pause-free 3D non-Abelian SO(3) rigid-body orientation and identity tracking of 6 smooth unmarked ivory dice across 15.5 seconds of asynchronous arbitrary-axis mid-air tumbling and slot swapping"
 keywords = ["vle", "superhuman-vision", "hyper-capacity", "3d-rotation", "so3-tracking", "dice", "game"]
 
 [metadata]
@@ -21,8 +21,8 @@ source_license = "Original-Synthetic-CC-BY-4.0"
 face_policy = "strict_zero_face"
 audio_removed = true
 video_resolution = "960x540"
-video_fps = 60
-video_duration_sec = 14.0
+video_fps = 24
+video_duration_sec = 18.0
 reward_rule = "binary pass/fail {0, 1}: 1 iff all 6 final resting dice slots (slot_1..slot_6) match both exact top (+Z) face and exact front (-Y south) face"
 
 [agent]
