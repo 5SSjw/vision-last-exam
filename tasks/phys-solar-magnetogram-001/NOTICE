@@ -1,0 +1,15 @@
+NASA Solar Dynamics Observatory (SDO) HMI & AIA Imagery
+=======================================================
+
+Source: NASA Goddard Space Flight Center — Solar Dynamics Observatory (SDO) Browse Archive
+Instruments:
+  - Helioseismic and Magnetic Imager (HMI): Intensitygram Continuum (HMIIC) & Line-of-Sight Magnetogram (HMIB)
+  - Atmospheric Imaging Assembly (AIA): 171 Å Extreme Ultraviolet Corona (Fe IX, ~600,000 K)
+Observation Window: 2024-05-07 18:00 UTC to 2024-05-09 12:00 UTC (Active Region NOAA AR 3664)
+URL: https://sdo.gsfc.nasa.gov/data/
+License: Public Domain (US Government Work — NASA Media Usage Guidelines, https://www.nasa.gov/nasa-brand-center/images-and-media/)
+
+Modifications for benchmark evaluation:
+- Circularly masked at native 1024x1024 (r <= 448 px) to remove NASA browse captions and metadata, then resized to 640x640 (r <= 278 px) grayscale PNGs.
+- Retained native SDO/AIA vs SDO/HMI optical plate-scale difference (~0.845x).
+- Applied seeded continuous in-plane rotations, O(2) horizontal reflections, Zeeman polarity inversions (magnetograms), epoch shuffling, and 3+3 real nearby-epoch distractors.

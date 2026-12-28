@@ -1,0 +1,44 @@
+schema_version = "1.4"
+artifacts = ["/workspace/answer.json"]
+
+[task]
+name = "vle/phys-solar-magnetogram-001"
+version = "2.0.0"
+description = "Joint 3-instrument NASA SDO solar atmosphere inversion across 39 multi-wavelength images (HMI photosphere continuum, HMI line-of-sight magnetogram, and AIA 171 A EUV corona with native plate-scale mismatch): recover 3-hour spherical heliographic chronology, reject nearby-epoch distractors, pair cross-modal triplets under O(2) reflections and continuous roll, and decode inverted Zeeman magnetic polarity."
+keywords = [
+  "solar-physics",
+  "sdo-hmi-aia",
+  "cross-modal-registration",
+  "magnetogram",
+  "zeeman-polarity",
+  "heliographic-rotation",
+  "multi-image",
+  "super-decoding",
+]
+
+[metadata]
+domain = "D01 Physical Sciences"
+capability = "III. Super-Decoding"
+modality = "multi_image"
+audio_removed = true
+image_count = 39
+image_resolution = "640x640"
+source_platform = "NASA SDO Browse Archive (GSFC)"
+source_id = "SDO-HMI-AIA-AR3664-20240507-20240509"
+source_license = "Public-Domain-US-Government"
+face_policy = "strict_zero_face"
+reward_rule = "Exact all-items binary match across 10-epoch 3-hour chronological order, 3+3 distractor sets, O(2) mirror parities across all 3 instruments, Zeeman magnetic polarity inversion flags, cross-modal triplet bijections, and canonical m-to-c roll angles within +-2.5 deg."
+
+[agent]
+timeout_sec = 3600
+
+[environment]
+build_timeout_sec = 600
+cpus = 2
+memory_mb = 4096
+storage_mb = 4096
+workdir = "/workspace"
+network_mode = "public"
+
+[verifier]
+timeout_sec = 120

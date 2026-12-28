@@ -1,0 +1,248 @@
+{
+  "source": "NASA Solar Dynamics Observatory (SDO) HMI & AIA 1024-browse archive (AR 3664, 2024-05-07 to 2024-05-09)",
+  "license": "Public-Domain-US-Government",
+  "image_count": 39,
+  "resolution": "640x640",
+  "total_asset_bytes": 5781881,
+  "ref_t0_sources": {
+    "continuum": "20240508_000000_1024_HMIIC.jpg",
+    "magnetogram": "20240508_000000_1024_HMIB.jpg",
+    "euv171": "20240508_000634_1024_0171.jpg"
+  },
+  "seed": 20261229,
+  "continuum_epochs": {
+    "11": {
+      "id": "c_01",
+      "roll": 108.13,
+      "mirrored": true,
+      "source": "20240509_060000_1024_HMIIC.jpg"
+    },
+    "5": {
+      "id": "c_02",
+      "roll": 6.16,
+      "mirrored": false,
+      "source": "20240508_120000_1024_HMIIC.jpg"
+    },
+    "6": {
+      "id": "c_03",
+      "roll": 311.82,
+      "mirrored": true,
+      "source": "20240508_150000_1024_HMIIC.jpg"
+    },
+    "9": {
+      "id": "c_04",
+      "roll": 227.65,
+      "mirrored": false,
+      "source": "20240509_000000_1024_HMIIC.jpg"
+    },
+    "2": {
+      "id": "c_05",
+      "roll": 290.47,
+      "mirrored": false,
+      "source": "20240508_030000_1024_HMIIC.jpg"
+    },
+    "10": {
+      "id": "c_06",
+      "roll": 280.24,
+      "mirrored": false,
+      "source": "20240509_030000_1024_HMIIC.jpg"
+    },
+    "7": {
+      "id": "c_07",
+      "roll": 17.89,
+      "mirrored": false,
+      "source": "20240508_180000_1024_HMIIC.jpg"
+    },
+    "3": {
+      "id": "c_08",
+      "roll": 203.75,
+      "mirrored": false,
+      "source": "20240508_060000_1024_HMIIC.jpg"
+    },
+    "8": {
+      "id": "c_09",
+      "roll": 20.21,
+      "mirrored": true,
+      "source": "20240508_210000_1024_HMIIC.jpg"
+    },
+    "4": {
+      "id": "c_10",
+      "roll": 105.02,
+      "mirrored": false,
+      "source": "20240508_090000_1024_HMIIC.jpg"
+    }
+  },
+  "magnetogram_epochs": {
+    "4": {
+      "id": "m_01",
+      "roll": 27.26,
+      "mirrored": true,
+      "polarity_inverted": false,
+      "source": "20240508_090000_1024_HMIB.jpg"
+    },
+    "5": {
+      "id": "m_02",
+      "roll": 284.3,
+      "mirrored": false,
+      "polarity_inverted": false,
+      "source": "20240508_120000_1024_HMIB.jpg"
+    },
+    "7": {
+      "id": "m_03",
+      "roll": 334.83,
+      "mirrored": true,
+      "polarity_inverted": true,
+      "source": "20240508_180000_1024_HMIB.jpg"
+    },
+    "13": {
+      "id": "m_04",
+      "roll": 226.84,
+      "mirrored": true,
+      "polarity_inverted": true,
+      "source": "20240509_120000_1024_HMIB.jpg"
+    },
+    "0": {
+      "id": "m_05",
+      "roll": 323.7,
+      "mirrored": true,
+      "polarity_inverted": true,
+      "source": "20240507_180000_1024_HMIB.jpg"
+    },
+    "12": {
+      "id": "m_06",
+      "roll": 32.34,
+      "mirrored": true,
+      "polarity_inverted": true,
+      "source": "20240509_090000_1024_HMIB.jpg"
+    },
+    "10": {
+      "id": "m_07",
+      "roll": 341.39,
+      "mirrored": true,
+      "polarity_inverted": true,
+      "source": "20240509_030000_1024_HMIB.jpg"
+    },
+    "6": {
+      "id": "m_08",
+      "roll": 122.13,
+      "mirrored": false,
+      "polarity_inverted": false,
+      "source": "20240508_150000_1024_HMIB.jpg"
+    },
+    "2": {
+      "id": "m_09",
+      "roll": 291.05,
+      "mirrored": false,
+      "polarity_inverted": true,
+      "source": "20240508_030000_1024_HMIB.jpg"
+    },
+    "8": {
+      "id": "m_10",
+      "roll": 9.29,
+      "mirrored": true,
+      "polarity_inverted": true,
+      "source": "20240508_210000_1024_HMIB.jpg"
+    },
+    "3": {
+      "id": "m_11",
+      "roll": 124.07,
+      "mirrored": true,
+      "polarity_inverted": true,
+      "source": "20240508_060000_1024_HMIB.jpg"
+    },
+    "11": {
+      "id": "m_12",
+      "roll": 162.46,
+      "mirrored": true,
+      "polarity_inverted": true,
+      "source": "20240509_060000_1024_HMIB.jpg"
+    },
+    "9": {
+      "id": "m_13",
+      "roll": 114.53,
+      "mirrored": false,
+      "polarity_inverted": true,
+      "source": "20240509_000000_1024_HMIB.jpg"
+    }
+  },
+  "euv171_epochs": {
+    "10": {
+      "id": "e_01",
+      "roll": 242.85,
+      "mirrored": true,
+      "source": "20240509_025710_1024_0171.jpg"
+    },
+    "12": {
+      "id": "e_02",
+      "roll": 92.72,
+      "mirrored": false,
+      "source": "20240509_085722_1024_0171.jpg"
+    },
+    "8": {
+      "id": "e_03",
+      "roll": 218.17,
+      "mirrored": false,
+      "source": "20240508_210512_1024_0171.jpg"
+    },
+    "5": {
+      "id": "e_04",
+      "roll": 118.7,
+      "mirrored": true,
+      "source": "20240508_115710_1024_0171.jpg"
+    },
+    "0": {
+      "id": "e_05",
+      "roll": 225.35,
+      "mirrored": true,
+      "source": "20240507_175646_1024_0171.jpg"
+    },
+    "2": {
+      "id": "e_06",
+      "roll": 65.66,
+      "mirrored": false,
+      "source": "20240508_025658_1024_0171.jpg"
+    },
+    "6": {
+      "id": "e_07",
+      "roll": 101.33,
+      "mirrored": false,
+      "source": "20240508_145658_1024_0171.jpg"
+    },
+    "3": {
+      "id": "e_08",
+      "roll": 130.06,
+      "mirrored": false,
+      "source": "20240508_055646_1024_0171.jpg"
+    },
+    "11": {
+      "id": "e_09",
+      "roll": 241.6,
+      "mirrored": true,
+      "source": "20240509_055658_1024_0171.jpg"
+    },
+    "9": {
+      "id": "e_10",
+      "roll": 46.26,
+      "mirrored": false,
+      "source": "20240509_000634_1024_0171.jpg"
+    },
+    "7": {
+      "id": "e_11",
+      "roll": 89.11,
+      "mirrored": false,
+      "source": "20240508_175512_1024_0171.jpg"
+    },
+    "4": {
+      "id": "e_12",
+      "roll": 88.72,
+      "mirrored": false,
+      "source": "20240508_085734_1024_0171.jpg"
+    },
+    "13": {
+      "id": "e_13",
+      "roll": 245.93,
+      "mirrored": true,
+      "source": "20240509_115622_1024_0171.jpg"
+    }
+  }
+}
