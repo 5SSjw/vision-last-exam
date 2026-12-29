@@ -1,0 +1,69 @@
+{
+  "task": "game-polyhedra-tumble-001",
+  "model": "gpt-6.3-astra",
+  "reasoning_effort": "xhigh",
+  "agent_mode": "airgapped_coding_multimodal",
+  "web_search": 0,
+  "turns_used": 22,
+  "elapsed_sec": 960.88,
+  "total_prompt_tokens": 323157,
+  "total_completion_tokens": 33773,
+  "reward": 0,
+  "verifier_report": {
+    "task": "vle/game-polyhedra-tumble-001",
+    "valid_format": true,
+    "matched_slots": 0,
+    "total_slots": 6,
+    "per_slot": {
+      "slot_1": {
+        "matched": false
+      },
+      "slot_2": {
+        "matched": false
+      },
+      "slot_3": {
+        "matched": false
+      },
+      "slot_4": {
+        "matched": false
+      },
+      "slot_5": {
+        "matched": false
+      },
+      "slot_6": {
+        "matched": false
+      }
+    },
+    "passed": false,
+    "reward": 0,
+    "error": null
+  },
+  "submitted_answer": {
+    "final_slots": {
+      "slot_1": {
+        "top": 3,
+        "front": 5
+      },
+      "slot_2": {
+        "top": 5,
+        "front": 3
+      },
+      "slot_3": {
+        "top": 4,
+        "front": 6
+      },
+      "slot_4": {
+        "top": 5,
+        "front": 1
+      },
+      "slot_5": {
+        "top": 4,
+        "front": 5
+      },
+      "slot_6": {
+        "top": 5,
+        "front": 3
+      }
+    }
+  }
+}

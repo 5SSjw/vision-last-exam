@@ -1,0 +1,65 @@
+{
+  "task": "vle/game-polyhedra-tumble-001",
+  "initial_slots": {
+    "slot_1": {
+      "top": 3,
+      "front": 6
+    },
+    "slot_2": {
+      "top": 4,
+      "front": 6
+    },
+    "slot_3": {
+      "top": 4,
+      "front": 1
+    },
+    "slot_4": {
+      "top": 6,
+      "front": 5
+    },
+    "slot_5": {
+      "top": 1,
+      "front": 4
+    },
+    "slot_6": {
+      "top": 6,
+      "front": 4
+    }
+  },
+  "final_slots": {
+    "slot_1": {
+      "top": 2,
+      "front": 4
+    },
+    "slot_2": {
+      "top": 6,
+      "front": 5
+    },
+    "slot_3": {
+      "top": 5,
+      "front": 3
+    },
+    "slot_4": {
+      "top": 3,
+      "front": 2
+    },
+    "slot_5": {
+      "top": 3,
+      "front": 2
+    },
+    "slot_6": {
+      "top": 3,
+      "front": 6
+    }
+  },
+  "continuous_pause_free_motion": true,
+  "num_swap_segments": 24,
+  "rotational_knots_per_cube": [
+    32,
+    33,
+    30,
+    32,
+    31,
+    32
+  ]
+}
