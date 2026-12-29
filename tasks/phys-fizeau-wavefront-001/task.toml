@@ -13,7 +13,7 @@ keywords = ["vle", "superhuman-vision", "interferometry", "phase-unwrapping", "z
 [metadata]
 benchmark = "Vision's Last Exam (VLE)"
 domain = "D01 Physical Sciences"
-capability = "I. Micro-Perception"
+capability = "III. Super-Decoding"
 modality = "multi_image"
 source_platform = "synthetic_optics"
 source_id = "fizeau_psi_synthetic_001"

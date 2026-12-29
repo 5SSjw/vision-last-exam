@@ -22,8 +22,14 @@ def _reject_constant(token: str) -> object:
     raise ValueError(f"non-finite JSON constant: {token}")
 
 
-def is_finite_number(val: object) -> bool:
-    return isinstance(val, (int, float)) and not isinstance(val, bool) and math.isfinite(float(val))
+def parse_finite_float(val: object) -> float | None:
+    if isinstance(val, bool) or not isinstance(val, (int, float)):
+        return None
+    try:
+        f = float(val)
+    except (OverflowError, ValueError):
+        return None
+    return f if math.isfinite(f) else None
 
 
 def main() -> int:
@@ -94,28 +100,31 @@ def main() -> int:
                             all_valid = False
                             report["error"] = f"{mid}: invalid aberration {ab!r}"
                             break
-                        if not is_finite_number(pv):
+                        pv_f = parse_finite_float(pv)
+                        if pv_f is None:
                             all_valid = False
                             report["error"] = f"{mid}: pv_nm must be a finite number"
                             break
-                        if (
-                            not isinstance(xy, list)
-                            or len(xy) != 2
-                            or not is_finite_number(xy[0])
-                            or not is_finite_number(xy[1])
-                        ):
+                        if not isinstance(xy, list) or len(xy) != 2:
+                            all_valid = False
+                            report["error"] = f"{mid}: defect_xy must be a [x, y] pair of finite numbers"
+                            break
+                        x_f = parse_finite_float(xy[0])
+                        y_f = parse_finite_float(xy[1])
+                        if x_f is None or y_f is None:
                             all_valid = False
                             report["error"] = f"{mid}: defect_xy must be a [x, y] pair of finite numbers"
                             break
 
-                        # Exact inclusive comparison without pre-threshold rounding
+                        # Numerically robust inclusive comparison without pre-threshold rounding
+                        eps = 1e-9
                         ab_ok = (ab == g["aberration"])
-                        pv_err = abs(float(pv) - float(g["pv_nm"]))
-                        pv_ok = (pv_err <= pv_tol)
-                        dx = float(xy[0]) - float(g["defect_xy"][0])
-                        dy = float(xy[1]) - float(g["defect_xy"][1])
+                        pv_err = abs(pv_f - float(g["pv_nm"]))
+                        pv_ok = (pv_err <= pv_tol + eps)
+                        dx = x_f - float(g["defect_xy"][0])
+                        dy = y_f - float(g["defect_xy"][1])
                         xy_err = math.hypot(dx, dy)
-                        xy_ok = (xy_err <= xy_tol)
+                        xy_ok = (xy_err <= xy_tol + eps)
                         m_ok = ab_ok and pv_ok and xy_ok
                         if m_ok:
                             passed_count += 1

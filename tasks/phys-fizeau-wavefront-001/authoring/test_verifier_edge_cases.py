@@ -43,12 +43,25 @@ def main() -> None:
     rc, rew, _ = run_eval(json.dumps(base))
     assert rc == 0 and rew == "1"
 
-    # 2. Exact inclusive boundary (pv_err == 15.0, xy_err == 6.0) passes; +1e-5 fails
+    # 2. Exact inclusive boundary (axis-aligned & oblique 3-4-5 hypot == 6.0) passes; +1e-4 fails
     at_bound = copy.deepcopy(base)
     at_bound["mirrors"]["mirror_01"]["pv_nm"] += 15.0
+    at_bound["mirrors"]["mirror_01"]["defect_xy"] = [
+        round(base["mirrors"]["mirror_01"]["defect_xy"][0] + 3.6, 6),
+        round(base["mirrors"]["mirror_01"]["defect_xy"][1] + 4.8, 6),
+    ]
     at_bound["mirrors"]["mirror_02"]["defect_xy"][0] += 6.0
-    rc, rew, _ = run_eval(json.dumps(at_bound))
-    assert rc == 0 and rew == "1", "inclusive boundary rejected!"
+    at_bound["mirrors"]["mirror_03"]["defect_xy"] = [
+        round(base["mirrors"]["mirror_03"]["defect_xy"][0] - 4.8, 6),
+        round(base["mirrors"]["mirror_03"]["defect_xy"][1] + 3.6, 6),
+    ]
+    rc, rew, rep = run_eval(json.dumps(at_bound))
+    assert rc == 0 and rew == "1" and rep["per_mirror"]["mirror_01"]["defect_ok"], f"inclusive oblique boundary rejected: {rep}"
+
+    over_oblique = copy.deepcopy(at_bound)
+    over_oblique["mirrors"]["mirror_01"]["defect_xy"][0] += 1e-4
+    rc, rew, rep = run_eval(json.dumps(over_oblique))
+    assert rc == 0 and rew == "0" and not rep["per_mirror"]["mirror_01"]["defect_ok"], "over oblique XY boundary accepted!"
 
     over_bound = copy.deepcopy(base)
     over_bound["mirrors"]["mirror_01"]["pv_nm"] += 15.0001
@@ -72,7 +85,18 @@ def main() -> None:
     rc, rew, _ = run_eval(json.dumps(extra))
     assert rc == 0 and rew == "0", "extra mirror key accepted!"
 
-    # 5. Malformed / NaN / null / missing / bool inputs exit 0 with reward 0
+    # 5. Huge integers (310-digit / 400-digit -> float OverflowError) exit 0 with reward 0
+    huge_pv = copy.deepcopy(base)
+    huge_pv["mirrors"]["mirror_01"]["pv_nm"] = 10 ** 310
+    huge_x = copy.deepcopy(base)
+    huge_x["mirrors"]["mirror_01"]["defect_xy"][0] = 10 ** 310
+    huge_y = copy.deepcopy(base)
+    huge_y["mirrors"]["mirror_01"]["defect_xy"][1] = -(10 ** 400)
+    for payload in (json.dumps(huge_pv), json.dumps(huge_x), json.dumps(huge_y)):
+        rc, rew, rep = run_eval(payload)
+        assert rc == 0 and rew == "0" and not rep["valid_format"], f"huge int failed: {rep}"
+
+    # 6. Malformed / NaN / null / missing / bool inputs exit 0 with reward 0
     bad_bool = copy.deepcopy(base)
     bad_bool["mirrors"]["mirror_01"]["pv_nm"] = True
     for payload in (None, "", "{bad", "null", "[]", '{"mirrors": NaN}', json.dumps(bad_bool)):
