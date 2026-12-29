@@ -259,9 +259,10 @@ def fetch_reviewer_workloads(repo: str, roster: set[str]) -> dict[str, int]:
     """Fetch cumulative before+after reviewer workload via GitHub GraphQL (1 lightweight query).
 
     Counts:
-      - Open non-draft, non-design-todo PRs where the reviewer is currently requested OR has
-        submitted a decisive review (APPROVED / CHANGES_REQUESTED);
-      - Recent closed/merged PRs (up to 100) where the reviewer submitted a decisive review.
+      - Open non-draft, non-design-todo, non-infra PRs where the reviewer is currently requested OR
+        has submitted a decisive review (APPROVED / CHANGES_REQUESTED);
+      - Closed/merged non-design-todo, non-infra PRs (paginated) where the reviewer submitted a
+        decisive review.
     Returns {} on any error (e.g. offline unit-test stub) so caller falls back cleanly to hash rotation.
     """
     if not roster or "/" not in repo:
@@ -287,11 +288,13 @@ def fetch_reviewer_workloads(repo: str, roster: set[str]) -> dict[str, int]:
     }
     """
     closed_query = """
-    query($owner: String!, $name: String!) {
+    query($owner: String!, $name: String!, $cursor: String) {
       repository(owner: $owner, name: $name) {
-        closedPrs: pullRequests(states: [CLOSED, MERGED], last: 100) {
+        closedPrs: pullRequests(states: [CLOSED, MERGED], first: 100, after: $cursor) {
+          pageInfo { hasNextPage endCursor }
           nodes {
             author { login }
+            labels(first: 15) { nodes { name } }
             reviews(last: 20) { nodes { author { login } state } }
           }
         }
@@ -343,19 +346,33 @@ def fetch_reviewer_workloads(repo: str, roster: set[str]) -> dict[str, int]:
             break
         cursor = str(pi["endCursor"])
 
-    res_closed = run_gql(closed_query, {"owner": owner, "name": name})
-    closed_nodes = ((((res_closed or {}).get("data") or {}).get("repository") or {}).get("closedPrs") or {}).get("nodes") or []
-    for pr in closed_nodes:
-        if not isinstance(pr, dict):
-            continue
-        author_low = str(((pr.get("author") or {}).get("login")) or "").lower()
-        reviewers_seen: set[str] = set()
-        for rv in (pr.get("reviews") or {}).get("nodes") or []:
-            u = str(((rv.get("author") or {}).get("login")) or "").lower()
-            if u in roster_low and u != author_low and rv.get("state") in {"APPROVED", "CHANGES_REQUESTED"}:
-                reviewers_seen.add(u)
-        for u in reviewers_seen:
-            loads[u] += 1
+    closed_cursor: str | None = None
+    for _ in range(15):
+        vars_closed = {"owner": owner, "name": name}
+        if closed_cursor:
+            vars_closed["cursor"] = closed_cursor
+        res_closed = run_gql(closed_query, vars_closed)
+        closed_conn = (((res_closed or {}).get("data") or {}).get("repository") or {}).get("closedPrs")
+        if not isinstance(closed_conn, dict):
+            break
+        for pr in closed_conn.get("nodes") or []:
+            if not isinstance(pr, dict):
+                continue
+            lbls = {str(l.get("name") or "") for l in ((pr.get("labels") or {}).get("nodes") or [])}
+            if "design-todo" in lbls or "infra" in lbls:
+                continue
+            author_low = str(((pr.get("author") or {}).get("login")) or "").lower()
+            reviewers_seen: set[str] = set()
+            for rv in (pr.get("reviews") or {}).get("nodes") or []:
+                u = str(((rv.get("author") or {}).get("login")) or "").lower()
+                if u in roster_low and u != author_low and rv.get("state") in {"APPROVED", "CHANGES_REQUESTED"}:
+                    reviewers_seen.add(u)
+            for u in reviewers_seen:
+                loads[u] += 1
+        pi_closed = closed_conn.get("pageInfo") or {}
+        if not pi_closed.get("hasNextPage") or not pi_closed.get("endCursor"):
+            break
+        closed_cursor = str(pi_closed["endCursor"])
 
     return loads
 

@@ -1096,6 +1096,84 @@ class QueueWorkflowTests(unittest.TestCase):
         self.assertIn("task-fix", adds)
         self.assertNotIn("infra", adds)
 
+    def test_fetch_reviewer_workloads_paginates_closed_prs_and_skips_infra(self):
+        import importlib.util
+        from unittest import mock
+
+        spec = importlib.util.spec_from_file_location("sync_pr_queue_wl", Path(__file__).resolve().parent / "sync_pr_queue.py")
+        mod = importlib.util.module_from_spec(spec)
+        assert spec and spec.loader
+        spec.loader.exec_module(mod)
+
+        pages = [
+            # Page 1 openPrs
+            {
+                "data": {
+                    "repository": {
+                        "openPrs": {
+                            "pageInfo": {"hasNextPage": False, "endCursor": None},
+                            "nodes": [
+                                {
+                                    "isDraft": False,
+                                    "author": {"login": "alice"},
+                                    "labels": {"nodes": [{"name": "new-task"}]},
+                                    "reviewRequests": {"nodes": [{"requestedReviewer": {"login": "rev1"}}]},
+                                    "reviews": {"nodes": []},
+                                }
+                            ],
+                        }
+                    }
+                }
+            },
+            # Page 1 closedPrs
+            {
+                "data": {
+                    "repository": {
+                        "closedPrs": {
+                            "pageInfo": {"hasNextPage": True, "endCursor": "c1"},
+                            "nodes": [
+                                {
+                                    "author": {"login": "alice"},
+                                    "labels": {"nodes": [{"name": "new-task"}]},
+                                    "reviews": {"nodes": [{"author": {"login": "rev1"}, "state": "APPROVED"}]},
+                                },
+                                {
+                                    "author": {"login": "alice"},
+                                    "labels": {"nodes": [{"name": "infra"}]},
+                                    "reviews": {"nodes": [{"author": {"login": "rev2"}, "state": "APPROVED"}]},
+                                },
+                            ],
+                        }
+                    }
+                }
+            },
+            # Page 2 closedPrs
+            {
+                "data": {
+                    "repository": {
+                        "closedPrs": {
+                            "pageInfo": {"hasNextPage": False, "endCursor": None},
+                            "nodes": [
+                                {
+                                    "author": {"login": "bob"},
+                                    "labels": {"nodes": [{"name": "task-fix"}]},
+                                    "reviews": {"nodes": [{"author": {"login": "rev1"}, "state": "CHANGES_REQUESTED"}]},
+                                }
+                            ],
+                        }
+                    }
+                }
+            },
+        ]
+        calls = iter(pages)
+
+        def fake_run(cmd, **kwargs):
+            return mock.Mock(returncode=0, stdout=json.dumps(next(calls)), stderr="")
+
+        with mock.patch.object(mod.subprocess, "run", side_effect=fake_run):
+            loads = mod.fetch_reviewer_workloads("owner/repo", {"rev1", "rev2"})
+        self.assertEqual(loads, {"rev1": 3, "rev2": 0})
+
 
 if __name__ == "__main__":
     unittest.main()

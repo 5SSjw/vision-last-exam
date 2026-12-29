@@ -22,6 +22,7 @@ jobs:
   validate:
     name: Validate Harbor tasks & registry
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     outputs:
       changed_tasks: ${{ steps.detect.outputs.changed_tasks }}
       tests_changed_tasks: ${{ steps.detect.outputs.tests_changed_tasks }}
@@ -31,6 +32,7 @@ jobs:
         with:
           fetch-depth: 0
           filter: blob:none
+          persist-credentials: false
           sparse-checkout: |
             /*
             !/tasks/*/environment/assets/*
@@ -125,12 +127,14 @@ jobs:
     needs: validate
     if: needs.validate.outputs.changed_tasks != ''
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - name: Checkout repository (sparse, target task only)
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
           filter: blob:none
+          persist-credentials: false
           sparse-checkout: |
             /*
             !/tasks/*
