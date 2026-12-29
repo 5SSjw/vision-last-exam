@@ -863,9 +863,9 @@ def upsert_sticky_overview(
 
     if category_label in {"task-fix", "new-task"}:
         if base_ref == "v0.2":
-            lines.append("| **Merge Target** | `v0.2` (base branch set to `v0.2`) |")
+            lines.append("| **Merge Target** | `v0.2` (development/staging branch; base branch set to `v0.2` — official `v0.2.0` release & credit are finalized after full eval) |")
         else:
-            lines.append("| **Merge Target** | `v0.2` (auto-retargets from `main` to `v0.2` once `ready-to-merge`) |")
+            lines.append("| **Merge Target** | `v0.2` development/staging branch (auto-retargets from `main` to `v0.2` once `ready-to-merge`; official `v0.2.0` release selection happens after full eval) |")
         if missing_evidence:
             lines.append(
                 "| **Pre-Screen Gate** | ❌ Missing PR evidence: "

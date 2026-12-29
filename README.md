@@ -33,12 +33,12 @@ Release `v0.1` packages **122 standardized [Harbor 1.4](https://harborframework.
 
 > [!IMPORTANT]
 > **Call for `v0.2` Tasks & Paper Co-Authorship (Cutoff: Jan 10, 2027, 12:00 PM UTC+8):**
-> We are actively accepting community tasks for `v0.2`. High-quality contributions submitted before the cutoff that pass `2 / 2` review and ship in the official release qualify for **paper co-authorship** (`>= 3.0` points, or via domain review / core infra). See [Contributing](#contributing), [Submission Guide](docs/CONTRIBUTING.md), and [Task Design Criteria](docs/TASK_DESIGN.md).
+> We are actively accepting community tasks for `v0.2`. High-quality contributions submitted before the cutoff that pass `2 / 2` review **and are selected for the official release (`v0.2.0` on `main`)** qualify for **paper co-authorship** (`>= 3.0` points, or via domain review / core infra). **Note: `v0.2` is the active development/staging branch only — merging a PR into `v0.2` does not guarantee official release inclusion or co-authorship credit**; final selection occurs after full frontier-model evaluation and release curation. See [Contributing](#contributing), [Submission Guide](docs/CONTRIBUTING.md), and [Task Design Criteria](docs/TASK_DESIGN.md).
 
 ## News
 
 - **`[2026-12-28]`** Published the frozen [`v0.1.1` pre-release](https://github.com/vision-last-exam/vision-last-exam/releases/tag/v0.1.1) — `main` stays frozen at 122 tasks for exact baseline reproducibility (known early bugs are tracked and fixed on `v0.2`).
-- **`[2026-12-28]`** Opened the active [`v0.2` pre-release branch](https://github.com/vision-last-exam/vision-last-exam/tree/v0.2) — the first batch of community new tasks and `task-fix` patches is already merged; all approved fixes and new tasks now ship into `v0.2`.
+- **`[2026-12-28]`** Opened the active [`v0.2` development/staging branch](https://github.com/vision-last-exam/vision-last-exam/tree/v0.2) — approved community new tasks and `task-fix` patches merge into `v0.2` first as pre-release candidates; official release selection into `main` (`v0.2.0`) takes place after full frontier-model evaluation and final curation.
 - **`[2026-12-23]`** Released **Vision's Last Exam (`v0.1`)** with 122 Harbor 1.4 tasks and 10 frontier model evaluations on the [live leaderboard](https://vision-last-exam.github.io/leaderboard/).
 
 ## Main Results
@@ -317,6 +317,9 @@ If you use Vision's Last Exam (VLE) in your research, please cite:
 **Vision's Last Exam** welcomes community contributions of new tasks (`[Task]`), fixes to existing tasks (`[Fix]`), domain reviews, and evaluation tooling.
 
 ### Paper Co-Authorship & Public Attribution
+
+> [!IMPORTANT]
+> **Merging into `v0.2` = Development / Staging Candidate Only:** The `v0.2` branch is a working development and staging pool, **not** an official release. Points and paper co-authorship take effect **only when a task is selected and promoted into `main` as part of the Official Release (`v0.2.0`)** after full frontier-model evaluation, domain-balance curation, and final quality verification. Tasks merged into `v0.2` may still be deferred or excluded before final release if full runs reveal saturation, shortcuts, or quality issues.
 
 - **Paper authorship cutoff:** High-quality contributions submitted before **January 10, 2027, 12:00 PM (UTC+8)** that pass review, merge into `main`, and ship in the official release count toward paper co-authorship (placeholder drafts do not qualify).
 - **Co-author eligibility (via any track):**
