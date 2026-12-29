@@ -5,6 +5,13 @@ import json
 from pathlib import Path
 
 
+def single_field(pairs):
+    # Count before dict conversion so duplicate keys cannot overwrite each other.
+    if len(pairs) != 1:
+        raise ValueError("expected exactly one answer field")
+    return dict(pairs)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--gt", required=True, type=Path)
@@ -22,12 +29,12 @@ def main() -> int:
         report["error"] = f"missing prediction file: {args.pred}"
     else:
         try:
-            data = json.loads(args.pred.read_text(encoding="utf-8"))
+            data = json.loads(args.pred.read_text(encoding="utf-8"), object_pairs_hook=single_field)
             if not isinstance(data, dict) or not isinstance(data.get("ascending_order"), list):
                 raise ValueError("expected JSON object with list 'ascending_order'")
-            pred = [int(x) for x in data["ascending_order"]]
-            if any(isinstance(x, bool) for x in data["ascending_order"]):
-                raise ValueError("booleans not allowed")
+            pred = data["ascending_order"]
+            if not all(type(x) is int for x in pred):
+                raise ValueError("ascending_order must contain only integer clip IDs")
             report["pred"] = pred
             if sorted(pred) == list(range(1, n + 1)):
                 report["valid_format"] = True
