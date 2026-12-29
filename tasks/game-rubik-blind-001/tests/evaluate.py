@@ -15,6 +15,12 @@ COLOR_MAP = {
 }
 
 
+def unique_keys(pairs):
+    if len({key.strip() for key, _ in pairs}) != len(pairs):
+        raise ValueError("duplicate JSON key after trimming whitespace")
+    return dict(pairs)
+
+
 def normalize_grid(grid):
     if not isinstance(grid, list) or len(grid) != 3:
         return None
@@ -69,7 +75,9 @@ def main() -> int:
         report["error"] = f"prediction file not found: {args.pred}"
     else:
         try:
-            pred_data = json.loads(args.pred.read_text(encoding="utf-8"))
+            pred_data = json.loads(
+                args.pred.read_text(encoding="utf-8"), object_pairs_hook=unique_keys
+            )
         except Exception as e:
             pred_data = None
             report["error"] = f"invalid JSON: {e}"
