@@ -1,0 +1,42 @@
+schema_version = "1.4"
+
+artifacts = [
+    { source = "/workspace/answer.json", destination = "answer.json" },
+]
+
+[task]
+name = "vle/bio-mice-huddle-tracking-001"
+version = "0.1.0"
+description = "Persistent multi-animal identity tracking of 10 visually identical black C57BL/6 laboratory mice across dense social huddling, climbing over/under occlusions, and 2D arena crossings in two 40 Hz top-down ethology videos"
+keywords = ["vle", "superhuman-vision", "ethology", "multi-animal-tracking", "mice", "collective-behavior", "bio"]
+
+[metadata]
+benchmark = "Vision's Last Exam (VLE)"
+domain = "D03 Life Sciences & Agri-Food"
+capability = "II. Hyper-Capacity"
+modality = "silent_video"
+source_platform = "zenodo"
+source_id = "14580256"
+source_license = "CC-BY-4.0"
+face_policy = "strict_zero_face"
+audio_removed = true
+video_duration_sec = 45.025
+video_fps = 40
+video_resolution = "600x686"
+reward_rule = "binary pass/fail {0, 1}: 1 iff all 20 tracked mouse identities across clip_a (10) and clip_b (10) match exact ground-truth end-frame IDs (continuous matched/20 logged in report.json)"
+
+[agent]
+timeout_sec = 7200
+
+[environment]
+build_timeout_sec = 600
+cpus = 4
+memory_mb = 8192
+storage_mb = 10240
+workdir = "/workspace"
+network_mode = "public"
+
+[verifier]
+timeout_sec = 120
+environment_mode = "shared"
+user = "root"

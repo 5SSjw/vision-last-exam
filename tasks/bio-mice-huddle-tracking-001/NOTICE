@@ -1,0 +1,24 @@
+Attribution & License Notice
+============================
+
+Task: vle/bio-mice-huddle-tracking-001
+Dataset: UDMT (Unsupervised Multi-Animal Tracking) Behavioral Recordings & Manual Annotations
+Source Platform: Zenodo
+Video Record: https://zenodo.org/records/14580256 (mice_10_600x686_40Hz_6min.mp4)
+Ground-Truth Record: https://zenodo.org/records/20355567 (Annotation/10-mice-1207-full/gt/gt.txt)
+License: Creative Commons Attribution 4.0 International (CC-BY-4.0)
+License URL: https://creativecommons.org/licenses/by/4.0/
+
+Original Scientific Citation:
+Unsupervised transfer learning enables multi-animal tracking without training annotation.
+Nature Methods (2026), https://doi.org/10.1038/s41592-026-03051-8
+Repository: https://github.com/cabooster/UDMT
+
+Modifications for Benchmark Packaging:
+- Extracted two strictly disjoint 1801-frame (45.025 s, 40 fps, 600x686) silent H.264 clips
+  from mice_10_600x686_40Hz_6min.mp4: clip_a.mp4 (frames 600-2400, gt frames 3->9) and
+  clip_b.mp4 (frames 4500-6300, gt frames 16->22), stripped of container metadata and audio.
+- Exported start-frame (frame 0) and end-frame (frame 1800) mouse torso centers from the
+  published MOT ground truth into mice.json with anonymized IDs (M01-M10 ordered left-to-right;
+  E01-E10 randomly shuffled per clip).
+- Both clips were visually audited to confirm strict zero human faces, overlays, or watermarks.
