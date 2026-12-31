@@ -161,14 +161,28 @@ def main() -> int:
     r = _eval_obj(d, gt_path)
     check("angle_just_outside_fail", r["reward"] == 0 and r["valid_format"] and r["passed"] == 11)
 
-    # 19. Scale inclusive boundary (0.01) and just outside (0.0101)
+    # 19. Scale inclusive boundary (0.01) and tight just-outside boundaries (1.0840005 vs 1.074, 0.0101)
     d = copy.deepcopy(base)
-    d["evidence"]["E02"]["scale"] += 0.01
+    d["evidence"]["E01"]["scale"] = 1.084  # exact +0.01 above GT 1.074 -> PASS
     r = _eval_obj(d, gt_path)
     check("scale_exact_boundary_pass", r["reward"] == 1)
-    d["evidence"]["E02"]["scale"] = base["evidence"]["E02"]["scale"] - 0.0101
+    d["evidence"]["E01"]["scale"] = 1.0840005  # 5e-7 outside tolerance -> MUST FAIL (no 1e-6 slack)
+    r = _eval_obj(d, gt_path)
+    check("scale_tight_outside_5e7_fail", r["reward"] == 0 and r["valid_format"] and r["passed"] == 11)
+    d = copy.deepcopy(base)
+    d["evidence"]["E02"]["scale"] = round(base["evidence"]["E02"]["scale"] - 0.0101, 6)
     r = _eval_obj(d, gt_path)
     check("scale_just_outside_fail", r["reward"] == 0 and r["valid_format"] and r["passed"] == 11)
+
+    # 19b. Tight just-outside boundaries for center (2.5000005 px) and angle (0.6000005 deg)
+    d = copy.deepcopy(base)
+    d["evidence"]["E01"]["center_xy"][0] = base["evidence"]["E01"]["center_xy"][0] + 2.5000005
+    r = _eval_obj(d, gt_path)
+    check("center_tight_outside_5e7_fail", r["reward"] == 0 and r["valid_format"] and r["passed"] == 11)
+    d = copy.deepcopy(base)
+    d["evidence"]["E01"]["angle_deg"] = (float(gt_data["evidence"]["E01"]["angle_deg"]) + 0.6000005) % 360.0
+    r = _eval_obj(d, gt_path)
+    check("angle_tight_outside_5e7_fail", r["reward"] == 0 and r["valid_format"] and r["passed"] == 11)
 
     # 20. Wrong camera_id (valid enum) -> reward=0, passed=11
     d = copy.deepcopy(base)

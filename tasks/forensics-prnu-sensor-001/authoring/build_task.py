@@ -2,7 +2,7 @@
 """Build forensics-prnu-sensor-001 assets and tests/gt.json from native VISION sensor patches.
 
 Requires pre-downloaded native-orientation (IMREAD_IGNORE_ORIENTATION) 768x768 center crops
-from the CC-BY-4.0 VISION Dataset (D05, D14, D18, D29).
+from the CC-BY-SA-4.0 VISION Dataset (D05, D14, D18, D29).
 """
 
 from __future__ import annotations

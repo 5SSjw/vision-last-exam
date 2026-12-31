@@ -7,6 +7,7 @@ import argparse
 import json
 import math
 import sys
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
@@ -15,17 +16,27 @@ VALID_CAMERAS = {"CAM_01", "CAM_02", "CAM_03", "CAM_04"}
 EXPECTED_EVIDENCE_IDS = [f"E{i:02d}" for i in range(1, 13)]
 REQUIRED_ENTRY_KEYS = {"camera_id", "mirrored", "angle_deg", "scale", "center_xy"}
 
-CENTER_TOL_PX = 2.5
-ANGLE_TOL_DEG = 0.6
-SCALE_TOL = 0.01
-EPS = 1e-6
+CENTER_TOL_PX = Decimal("2.5")
+CENTER_TOL_SQ = CENTER_TOL_PX * CENTER_TOL_PX  # exact 6.25
+ANGLE_TOL_DEG = Decimal("0.6")
+SCALE_TOL = Decimal("0.01")
+DEC_ZERO = Decimal("0")
+DEC_360 = Decimal("360")
+DEC_180 = Decimal("180")
+DEC_640 = Decimal("640")
+DEC_MAX_ABS = Decimal("1e100")
 
 
 def _strict_object_pairs_hook(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     out: dict[str, Any] = {}
+    seen_stripped: set[str] = set()
     for k, v in pairs:
         if k in out:
             raise ValueError(f"Duplicate JSON key: {k!r}")
+        sk = k.strip()
+        if sk in seen_stripped:
+            raise ValueError(f"Whitespace-colliding JSON key: {k!r}")
+        seen_stripped.add(sk)
         out[k] = v
     return out
 
@@ -34,21 +45,39 @@ def _reject_nonstandard_constant(token: str) -> Any:
     raise ValueError(f"Invalid JSON numeric constant: {token!r}")
 
 
-def _parse_finite_float(val: Any, name: str) -> float:
-    if isinstance(val, bool) or not isinstance(val, (int, float)):
-        raise ValueError(f"{name} must be a finite number, got {type(val).__name__}")
+def _parse_decimal_token(token: str) -> Decimal:
     try:
-        f = float(val)
-    except (OverflowError, ValueError) as exc:
-        raise ValueError(f"{name} out of float range: {exc}") from exc
-    if not math.isfinite(f):
-        raise ValueError(f"{name} must be finite, got {f!r}")
-    return f
+        d = Decimal(token)
+    except InvalidOperation as exc:
+        raise ValueError(f"Invalid numeric literal: {token!r}") from exc
+    if not d.is_finite():
+        raise ValueError(f"Non-finite numeric literal: {token!r}")
+    if abs(d) > DEC_MAX_ABS:
+        raise ValueError(f"Numeric literal out of safe range: {token[:32]!r}")
+    return d
 
 
-def _circular_angle_diff_deg(a: float, b: float) -> float:
-    d = abs((a - b + 180.0) % 360.0 - 180.0)
-    return min(d, 360.0 - d)
+def _parse_finite_decimal(val: Any, name: str) -> Decimal:
+    if isinstance(val, bool) or not isinstance(val, (Decimal, int, float)):
+        raise ValueError(f"{name} must be a finite number, got {type(val).__name__}")
+    if isinstance(val, Decimal):
+        d = val
+    elif isinstance(val, int):
+        d = Decimal(val)
+    else:
+        if not math.isfinite(val):
+            raise ValueError(f"{name} must be finite, got {val!r}")
+        d = Decimal(str(val))
+    if not d.is_finite() or abs(d) > DEC_MAX_ABS:
+        raise ValueError(f"{name} out of finite range")
+    return d
+
+
+def _circular_angle_diff_deg(a: Decimal, b: Decimal) -> Decimal:
+    diff = abs(a - b) % DEC_360
+    if diff > DEC_180:
+        diff = DEC_360 - diff
+    return diff
 
 
 def load_strict_json(path: Path) -> Any:
@@ -62,11 +91,17 @@ def load_strict_json(path: Path) -> Any:
         raw,
         object_pairs_hook=_strict_object_pairs_hook,
         parse_constant=_reject_nonstandard_constant,
+        parse_float=_parse_decimal_token,
+        parse_int=_parse_decimal_token,
     )
 
 
 def evaluate(answer_path: Path, gt_path: Path) -> dict[str, Any]:
-    gt_root = json.loads(gt_path.read_text(encoding="utf-8"))
+    gt_root = json.loads(
+        gt_path.read_text(encoding="utf-8"),
+        parse_float=Decimal,
+        parse_int=Decimal,
+    )
     gt_ev = gt_root["evidence"]
 
     try:
@@ -140,8 +175,8 @@ def evaluate(answer_path: Path, gt_path: Path) -> dict[str, Any]:
             }
 
         try:
-            ang = _parse_finite_float(entry["angle_deg"], f"{eid}.angle_deg")
-            sc = _parse_finite_float(entry["scale"], f"{eid}.scale")
+            ang = _parse_finite_decimal(entry["angle_deg"], f"{eid}.angle_deg")
+            sc = _parse_finite_decimal(entry["scale"], f"{eid}.scale")
         except ValueError as exc:
             return {
                 "reward": 0,
@@ -152,7 +187,7 @@ def evaluate(answer_path: Path, gt_path: Path) -> dict[str, Any]:
                 "per_evidence": {},
             }
 
-        if ang < 0.0 or ang >= 360.0:
+        if ang < DEC_ZERO or ang >= DEC_360:
             return {
                 "reward": 0,
                 "valid_format": False,
@@ -162,7 +197,7 @@ def evaluate(answer_path: Path, gt_path: Path) -> dict[str, Any]:
                 "per_evidence": {},
             }
 
-        if sc <= 0.0:
+        if sc <= DEC_ZERO:
             return {
                 "reward": 0,
                 "valid_format": False,
@@ -184,8 +219,8 @@ def evaluate(answer_path: Path, gt_path: Path) -> dict[str, Any]:
             }
 
         try:
-            cx = _parse_finite_float(cxy[0], f"{eid}.center_xy[0]")
-            cy = _parse_finite_float(cxy[1], f"{eid}.center_xy[1]")
+            cx = _parse_finite_decimal(cxy[0], f"{eid}.center_xy[0]")
+            cy = _parse_finite_decimal(cxy[1], f"{eid}.center_xy[1]")
         except ValueError as exc:
             return {
                 "reward": 0,
@@ -196,11 +231,11 @@ def evaluate(answer_path: Path, gt_path: Path) -> dict[str, Any]:
                 "per_evidence": {},
             }
 
-        if not (0.0 <= cx < 640.0 and 0.0 <= cy < 640.0):
+        if not (DEC_ZERO <= cx < DEC_640 and DEC_ZERO <= cy < DEC_640):
             return {
                 "reward": 0,
                 "valid_format": False,
-                "error": f"{eid}.center_xy must lie in [0, 640) x [0, 640), got {[cx, cy]}",
+                "error": f"{eid}.center_xy must lie in [0, 640) x [0, 640), got {[float(cx), float(cy)]}",
                 "passed": 0,
                 "total": len(EXPECTED_EVIDENCE_IDS),
                 "per_evidence": {},
@@ -209,16 +244,18 @@ def evaluate(answer_path: Path, gt_path: Path) -> dict[str, Any]:
         gt = gt_ev[eid]
         cam_ok = cam == gt["camera_id"]
         mir_ok = mir == gt["mirrored"]
-        center_err = math.hypot(cx - float(gt["center_xy"][0]), cy - float(gt["center_xy"][1]))
-        angle_err = _circular_angle_diff_deg(ang, float(gt["angle_deg"]))
-        scale_err = abs(sc - float(gt["scale"]))
+        dx = cx - gt["center_xy"][0]
+        dy = cy - gt["center_xy"][1]
+        center_err_sq = dx * dx + dy * dy
+        angle_err = _circular_angle_diff_deg(ang, gt["angle_deg"])
+        scale_err = abs(sc - gt["scale"])
 
         ok = (
             cam_ok
             and mir_ok
-            and center_err <= CENTER_TOL_PX + EPS
-            and angle_err <= ANGLE_TOL_DEG + EPS
-            and scale_err <= SCALE_TOL + EPS
+            and center_err_sq <= CENTER_TOL_SQ
+            and angle_err <= ANGLE_TOL_DEG
+            and scale_err <= SCALE_TOL
         )
         if ok:
             passed += 1
@@ -226,9 +263,9 @@ def evaluate(answer_path: Path, gt_path: Path) -> dict[str, Any]:
             "pass": ok,
             "camera_ok": cam_ok,
             "mirrored_ok": mir_ok,
-            "center_err_px": round(center_err, 4),
-            "angle_err_deg": round(angle_err, 4),
-            "scale_err": round(scale_err, 5),
+            "center_err_px": round(math.sqrt(float(center_err_sq)), 4),
+            "angle_err_deg": round(float(angle_err), 4),
+            "scale_err": round(float(scale_err), 7),
         }
 
     reward = 1 if passed == len(EXPECTED_EVIDENCE_IDS) else 0
