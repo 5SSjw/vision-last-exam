@@ -1,0 +1,24 @@
+Attribution & License Notice
+============================
+
+Task: vle/bio-whaleshark-reid-001
+Dataset: Whale Shark ID (Ningaloo Marine Park Photo-Identification Archive)
+Source Platform: LILA BC (Labeled Information Library of Alexandria: Biology and Conservation) / Wild Me
+Source URL: https://lila.science/datasets/whale-shark-id
+Direct Archive: https://storage.googleapis.com/public-datasets-lila/wild-me/whaleshark.coco.tar.gz
+License: Community Data License Agreement - Permissive, Version 1.0 (CDLA-Permissive-1.0)
+License URL: https://cdla.dev/permissive-1-0/
+
+Original Scientific Citation:
+Holmberg, J., Norman, B., & Arzoumanian, Z. (2009). Estimating population size, structure,
+and residency time for whale sharks Rhincodon typus through collaborative photo-identification.
+Endangered Species Research, 7(1), 39-53. https://doi.org/10.3354/esr00186
+
+Modifications for Benchmark Packaging:
+- 104 real underwater left-flank field photographs representing 80 distinct wild whale sharks
+  (24 multi-year recaptured individuals photographed 1-5 years apart + 48 gallery distractor
+  individuals + 8 previously uncatalogued query individuals absent from the gallery) were
+  cropped to the annotated shark bounding boxes (trimming the bottom 12-13% of raw frames
+  to remove dive-boat copyright strips), resized to at most 640 px width, stripped of EXIF
+  metadata, and assigned randomized anonymized IDs (gallery G01-G72, queries Q01-Q32).
+- All 104 images were visually audited to confirm strict zero human faces/divers and zero logos.
