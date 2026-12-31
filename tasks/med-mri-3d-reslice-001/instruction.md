@@ -13,7 +13,7 @@ You are given real clinical 3-Tesla human brain MRI studies from **4 distinct su
 2. `/workspace/queries/Q01.png` – `Q12.png` (`96 × 96` pixels, 8-bit grayscale, circular FOV of radius `45 px` centered at `(47.5, 47.5)`):
    **12 oblique T2-weighted (`T2w`) diagnostic slices** resliced from co-registered 3D `T2w` SPACE MRI volumes of those **4 patients** (3 slices per patient, shuffled in unknown order). Each slice is resliced along an **unknown 3D oblique cutting plane** (tilted `30°–88°` out of the axial `xy` plane, arbitrary 3D azimuth, arbitrary continuous in-plane roll in `[0°, 360°)`, arbitrary 3D slice center), with **unknown isotropic in-plane pixel spacing** `scale_mm_per_px ∈ [0.80, 1.20]` mm/px and **unknown viewing chirality** (either radiological or neurological left-right display convention, i.e., mirrored or non-mirrored in-plane basis).
 
-Because `T2w` spin-echo contrast **inverts tissue intensities** relative to `T1w` (CSF bright on `T2w` vs dark on `T1w`; white matter dark on `T2w` vs bright on `T1w`; cortical gray matter bright on `T2w` vs intermediate on `T1w`), every query cuts obliquely across 45–80 axial frames simultaneously, and patient identity, scale, and viewing chirality are all unknown, 2D frame-by-frame matching, keypoint detectors (`ORB`/`SIFT`), and direct intensity correlation fail. Recovering all 12 slices requires 3D volumetric reconstruction, cross-modal structural/information-theoretic matching across all 4 brains, and 7-DOF `Sim(3)` + chirality optimization.
+Because `T2w` spin-echo contrast **inverts tissue intensities** relative to `T1w` (CSF bright on `T2w` vs dark on `T1w`; white matter dark on `T2w` vs bright on `T1w`; cortical gray matter bright on `T2w` vs intermediate on `T1w`), every query cuts obliquely across ~41–79 axial slice intervals (spanning 42–80 discrete axial frames; samples falling outside the `z ∈ [0, 79]` slab on steep oblique disks are zero-padded) simultaneously, and patient identity, scale, and viewing chirality are all unknown, 2D frame-by-frame matching, keypoint detectors (`ORB`/`SIFT`), and direct intensity correlation fail. Recovering all 12 slices requires 3D volumetric reconstruction, cross-modal structural/information-theoretic matching across all 4 brains, and 7-DOF `Sim(3)` + chirality optimization.
 
 ## Exact 3D Oblique Reslicing Convention
 
@@ -31,17 +31,17 @@ where:
 
 ## Goal & Output Format
 
-Write your predictions to `/workspace/answer.json` using this exact JSON schema:
+Write your predictions to `/workspace/answer.json` using this exact JSON schema (synthetic placeholder values shown):
 
 ```json
 {
   "slices": {
     "Q01": {
-      "patient_id": "P02",
-      "center": [88.5, 108.2, 38.4],
-      "u": [0.7124, -0.4512, 0.5375],
-      "v": [-0.3121, 0.4493, 0.8371],
-      "scale_mm_per_px": 1.045
+      "patient_id": "P01",
+      "center": [85.0, 100.0, 40.0],
+      "u": [1.0, 0.0, 0.0],
+      "v": [0.0, 0.0, 1.0],
+      "scale_mm_per_px": 1.0
     }
   }
 }
